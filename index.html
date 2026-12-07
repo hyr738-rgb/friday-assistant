@@ -1558,7 +1558,10 @@ async function handleCommand(raw){
     const w = wxCache;
     const nowStr = new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
     let msg = `지금 ${nowStr}이에요! `;
-    if(w) msg += `용화동은 ${w.now.temp_c}도에 ${w.now.condition}, 미세먼지는 ${w.air_quality.pm10_grade || "보통"}이네요. `;
+    if(w){
+      const ag = (w.air_quality || {}).pm10_grade;
+      msg += `용화동은 ${w.now.temp_c}도에 ${w.now.condition}` + (ag && ag !== "정보없음" ? `, 미세먼지는 ${ag}이네요. ` : "이에요. ");
+    }
     msg += `현재 메모 ${notesCache.length}개, 타이머 ${timers.length}개 돌고 있어요.`;
     addMsg("a", msg); doneChime(); await speak(msg); setMode("idle"); return;
   }
@@ -1569,7 +1572,8 @@ async function handleCommand(raw){
     const w = wxCache;
     if(!w){ addMsg("a", "아직 날씨 데이터가 안 잡혔어요. 와이파이 연결되면 다시 물어봐 주세요!"); setMode("idle"); return; }
     const td = w.today || {}, aq = w.air_quality || {};
-    const msg = `지금 용화동 ${w.now.temp_c}도(${w.now.condition})에 체감 ${w.now.feels_like_c}도예요. 오늘 비 올 확률이 ${td.precipitation_chance}%라 나가실 거면 우산 꼭 챙기세요! (미세먼지 ${aq.pm10_grade || "보통"})`;
+    const aqTxt = (aq.pm10_grade && aq.pm10_grade !== "정보없음") ? ` (미세먼지 ${aq.pm10_grade})` : "";
+    const msg = `지금 용화동 ${w.now.temp_c}도(${w.now.condition})에 체감 ${w.now.feels_like_c}도예요. 오늘 비 올 확률이 ${td.precipitation_chance}%라 나가실 거면 우산 꼭 챙기세요!${aqTxt}`;
     addMsg("a", msg, div=>{
       const at = document.createElement("div"); at.className="attr"; at.textContent="Apple Weather · AirKorea"; div.appendChild(at);
     });
