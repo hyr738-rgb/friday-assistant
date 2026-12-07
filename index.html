@@ -1125,7 +1125,7 @@ function renderWeather(d, fromCache=false){
   $("wxTemp").textContent = (d.now.temp_c ?? "--") + "°C";
   $("wxDesc").textContent = `${d.location} · ${d.now.condition}` + (fromCache ? " (저장됨)" : ` (체감 ${d.now.feels_like_c ?? "--"}°C)`);
   const aq = d.air_quality || {};
-  $("wxAq").textContent = `미세 ${aq.pm10_grade || "--"} · 초미세 ${aq.pm25_grade || "--"}`;
+  $("wxAq").textContent = (aq.pm10_grade && aq.pm10_grade !== "정보없음") ? `미세 ${aq.pm10_grade} · 초미세 ${aq.pm25_grade || "--"}` : "대기질 정보 없음";
 
   const td = d.today || {};
   const tm = d.tomorrow || {};
@@ -1574,7 +1574,7 @@ async function handleCommand(raw){
     const aqTxt = (aq.pm10_grade && aq.pm10_grade !== "정보없음") ? ` (미세먼지 ${aq.pm10_grade})` : "";
     const msg = `지금 용화동 ${w.now.temp_c}도(${w.now.condition})에 체감 ${w.now.feels_like_c}도예요. 오늘 비 올 확률이 ${td.precipitation_chance}%라 나가실 거면 우산 꼭 챙기세요!${aqTxt}`;
     addMsg("a", msg, div=>{
-      const at = document.createElement("div"); at.className="attr"; at.textContent="Apple Weather · AirKorea"; div.appendChild(at);
+      const at = document.createElement("div"); at.className="attr"; at.textContent = w.source || "Apple Weather · AirKorea"; div.appendChild(at);
     });
     doneChime(); await speak(msg); setMode("idle"); return;
   }
