@@ -29,4 +29,4 @@ GitHub Pages에서 바로 열 수 있도록 서버 없이(정적 호스팅) 동�
 
 ## 파일
 - `index.html` — 앱 전체 (단일 파일)
-- `manifest.webmanifest`, `icon.svg` — 홈 화면 추가용 아이콘/이름
+- `manifest.json`, `icon.svg` — 홈 화면 추가용 아이콘/이름
