@@ -1090,13 +1090,13 @@ function speak(text){
     if(!voiceOn || !window.speechSynthesis){ res(); return; }
     try{
       speechSynthesis.cancel();
-      const clean = String(text).replace(/[*#`_~🚨📞🔗📥⏰]/g,"").slice(0, 260);
+      const clean = String(text).replace(/[*#`_~🚨📞🔗📥⏰👀🔥🙌😎🌙🎉🥳]/g,"").replace(/ㅎㅎ+|ㅋㅋ+/g,"").slice(0, 260);
       const u = new SpeechSynthesisUtterance(clean);
       u.lang = "ko-KR";
       const voices = speechSynthesis.getVoices().filter(v=>v.lang && v.lang.toLowerCase().startsWith("ko"));
-      const fem = voices.find(x=>/SunHi|선히|Yuna|유나|Heami|혜미|Female|여/i.test(x.name)) || voices.find(x=>!/InJoon|인준|Male|남/i.test(x.name)) || voices[0];
-      const male = voices.find(x=>/InJoon|인준|Male|남/i.test(x.name)) || voices[0];
-      if(voicePreset === "natural"){ if(fem) u.voice = fem; u.pitch = 1.04; u.rate = 1.03; }
+      const fem = voices.find(x=>/SunHi|선히|Yuna|유나|Heami|혜미|Sora|소라|Jimin|지민|ism|Female|여/i.test(x.name)) || voices.find(x=>!/InJoon|인준|Hyunsu|현수|Male|남/i.test(x.name)) || voices[0];
+      const male = voices.find(x=>/InJoon|인준|Hyunsu|현수|Male|남/i.test(x.name)) || voices[0];
+      if(voicePreset === "natural"){ if(fem) u.voice = fem; u.pitch = 1.09; u.rate = 1.04; }
       else if(voicePreset === "jarvis"){ if(male) u.voice = male; u.pitch = 0.84; u.rate = 1.02; }
       else { if(fem) u.voice = fem; u.pitch = 0.98; u.rate = 1.22; }
       let done = false;
