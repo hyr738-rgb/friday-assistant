@@ -104,36 +104,60 @@ h1{margin:0;font-size:12px;letter-spacing:2.5px;color:var(--acc);text-shadow:0 0
 /* Navigation Tabs */
 nav{position:relative;z-index:1;display:flex;gap:6px;padding:8px 12px 4px;overflow-x:auto}
 nav button{
-  flex:1;min-width:68px;padding:7px 6px;border-radius:10px;
-  border:1px solid var(--line);background:var(--card);color:var(--mut);
-  font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;
+  flex:1;min-width:68px;padding:7px 8px;border-radius:10px;
+  border:1px solid rgba(0,229,255,.22);background:rgba(4,16,30,.78);color:var(--mut);
+  font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;
+  backdrop-filter:blur(8px);transition:all .18s ease;
 }
-nav button.active{background:rgba(0,229,255,.15);border-color:var(--acc);color:var(--acc2);box-shadow:0 0 12px rgba(0,229,255,.22)}
+nav button.active{
+  background:linear-gradient(135deg,rgba(0,229,255,.24),rgba(0,110,180,.18));
+  border-color:var(--acc);color:#fff;
+  box-shadow:0 0 16px rgba(0,229,255,.38),inset 0 -2px 0 var(--acc);
+}
 
 /* Tab Views */
 .view{position:relative;z-index:1;display:none;flex:1;flex-direction:column;min-height:0;overflow:hidden}
 .view.active{display:flex}
 
-/* Orb Stage with HUD Reticle */
+/* Orb Stage with Legendary HUD Reticle */
 #stage{
-  display:flex;flex-direction:column;align-items:center;padding:12px 0 6px;position:relative;
-  margin:4px 12px 0;border:1px solid rgba(0,229,255,.28);border-radius:14px;
-  background:radial-gradient(circle at 50% 45%, rgba(0,229,255,.11), rgba(2,16,30,.55) 68%, transparent 85%);
-  box-shadow:inset 0 0 28px rgba(0,229,255,.10);
+  display:flex;flex-direction:column;align-items:center;padding:16px 0 8px;position:relative;
+  margin:6px 12px 2px;border:1px solid rgba(0,229,255,.38);border-radius:16px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(0,229,255,.22), rgba(3,20,38,.72) 62%, rgba(2,8,18,.88) 100%);
+  box-shadow:0 0 32px rgba(0,229,255,.16), inset 0 0 38px rgba(0,229,255,.14);
+  backdrop-filter:blur(10px);overflow:hidden;
 }
-.hudCorner{position:absolute;width:12px;height:12px;border-color:var(--acc);border-style:solid;opacity:.8}
-.tl{top:6px;left:6px;border-width:2px 0 0 2px}
-.tr{top:6px;right:6px;border-width:2px 2px 0 0}
-.bl{bottom:6px;left:6px;border-width:0 0 2px 2px}
-.br{bottom:6px;right:6px;border-width:0 2px 2px 0}
+#stage::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(0,229,255,.08),transparent);
+  transform:translateX(-100%);animation:stageScan 4.5s ease-in-out infinite;
+}
+@keyframes stageScan{0%{transform:translateX(-100%)}50%,100%{transform:translateX(100%)}}
+.hudCorner{position:absolute;width:14px;height:14px;border-color:var(--acc);border-style:solid;opacity:.95;filter:drop-shadow(0 0 5px var(--acc))}
+.tl{top:7px;left:7px;border-width:2.5px 0 0 2.5px}
+.tr{top:7px;right:7px;border-width:2.5px 2.5px 0 0}
+.bl{bottom:7px;left:7px;border-width:0 0 2.5px 2.5px}
+.br{bottom:7px;right:7px;border-width:0 2.5px 2.5px 0}
 
 #orb{
-  width:126px;height:126px;border-radius:50%;border:2.5px solid var(--acc);
+  width:132px;height:132px;border-radius:50%;border:2.5px solid var(--acc);
   cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;
-  background:radial-gradient(circle,rgba(0,229,255,.42) 0 24%,rgba(0,140,210,.28) 46%,#041728 74% 100%);
-  box-shadow:0 0 38px rgba(0,229,255,.65),inset 0 0 28px rgba(0,229,255,.55);
-  transition:transform .2s;
+  background:radial-gradient(circle,rgba(0,229,255,.52) 0 22%,rgba(0,140,210,.34) 48%,#031424 76% 100%);
+  box-shadow:0 0 46px rgba(0,229,255,.78),0 0 90px rgba(0,229,255,.28),inset 0 0 32px rgba(0,229,255,.65);
+  transition:transform .2s, box-shadow .25s;
 }
+.eqBars{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);width:248px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:2}
+.eqSide{display:flex;align-items:center;gap:3px;height:44px}
+.eqSide span{display:block;width:3px;border-radius:3px;background:var(--acc);box-shadow:0 0 8px var(--acc);height:10px;animation:eqIdle 1.6s ease-in-out infinite}
+.eqSide span:nth-child(2){animation-delay:.2s;height:18px}
+.eqSide span:nth-child(3){animation-delay:.4s;height:28px}
+.eqSide span:nth-child(4){animation-delay:.6s;height:16px}
+.eqSide span:nth-child(5){animation-delay:.8s;height:10px}
+@keyframes eqIdle{0%,100%{transform:scaleY(.45);opacity:.45}50%{transform:scaleY(1.15);opacity:.95}}
+body.jarvis{--acc:#ffb020;--acc2:#ffe066;--line:#8f5e0a}
+body.jarvis #stage{border-color:rgba(255,176,32,.48);background:radial-gradient(circle at 50% 42%,rgba(255,176,32,.22),rgba(30,16,4,.78) 64%,rgba(14,6,2,.9) 100%);box-shadow:0 0 34px rgba(255,176,32,.2),inset 0 0 36px rgba(255,176,32,.15)}
+body.jarvis #orb{border-color:#ffb020;background:radial-gradient(circle,rgba(255,200,50,.5) 0 22%,rgba(210,110,10,.34) 48%,#221004 76% 100%);box-shadow:0 0 48px rgba(255,176,32,.8),inset 0 0 30px rgba(255,176,32,.65)}
 #orb svg{width:84px;height:84px;z-index:2;filter:drop-shadow(0 0 10px #00e5ff);pointer-events:none}
 #orb::before{
   content:"";position:absolute;inset:-16px;border-radius:50%;
@@ -339,6 +363,10 @@ body.jarvis-mode #jarvisBtn{background:linear-gradient(135deg,#ffb020,#ff7b00);c
       <circle cx="110" cy="110" r="96" stroke="#9af6ff" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="24 14" fill="none"/>
       <circle cx="110" cy="110" r="78" stroke="#ff2a4b" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="6 12" fill="none"/>
     </svg>
+    <div class="eqBars">
+      <div class="eqSide"><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="eqSide"><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
     <button id="orb" aria-label="프라이데이에게 말하기" style="position:relative;z-index:3">
       <svg viewBox="0 0 100 100" fill="none">
         <circle cx="50" cy="50" r="44" stroke="#00e5ff" stroke-opacity="0.65" stroke-width="1.6" stroke-dasharray="8 4"/>
@@ -2835,6 +2863,48 @@ if($("stPhotoClear")) $("stPhotoClear").onclick = ()=>{ stPhotos.length=0; rende
     btn.addEventListener("click", ()=> setTimeout(syncSize, 60));
   });
   window.addEventListener("resize", ()=>{ if($("tab-sketch").classList.contains("active")) syncSize(); });
+})();
+/* ---- Quantum Particle Field ---- */
+(function initParticles(){
+  const cv = document.createElement("canvas");
+  cv.id = "bgParticles";
+  cv.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.72";
+  document.body.prepend(cv);
+  const ctx = cv.getContext("2d");
+  let w = 0, h = 0;
+  const pts = Array.from({length:34}, ()=>({
+    x: Math.random(), y: Math.random(),
+    vx: (Math.random()-0.5)*0.00055, vy: (Math.random()-0.5)*0.00055,
+    r: 1.2 + Math.random()*1.8
+  }));
+  function resize(){ w = cv.width = window.innerWidth; h = cv.height = window.innerHeight; }
+  resize(); window.addEventListener("resize", resize);
+  function frame(){
+    ctx.clearRect(0,0,w,h);
+    const gold = document.body.classList.contains("jarvis");
+    const c = gold ? "255,176,32" : "0,229,255";
+    for(let i=0;i<pts.length;i++){
+      const p = pts[i];
+      p.x += p.vx; p.y += p.vy;
+      if(p.x<0||p.x>1) p.vx*=-1;
+      if(p.y<0||p.y>1) p.vy*=-1;
+      const px = p.x*w, py = p.y*h;
+      ctx.fillStyle = `rgba(${c},0.7)`;
+      ctx.beginPath(); ctx.arc(px,py,p.r,0,Math.PI*2); ctx.fill();
+      for(let j=i+1;j<pts.length;j++){
+        const q = pts[j];
+        const dx = (p.x-q.x)*w, dy = (p.y-q.y)*h;
+        const d = Math.hypot(dx,dy);
+        if(d < 120){
+          ctx.strokeStyle = `rgba(${c},${(1-d/120)*0.22})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(q.x*w,q.y*h); ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
 })();
 </script>
 </body>
