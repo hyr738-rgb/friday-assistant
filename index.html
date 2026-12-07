@@ -447,12 +447,18 @@ body.jarvis-mode #jarvisBtn{background:linear-gradient(135deg,#ffb020,#ff7b00);c
       <button class="btn warn" id="skClearBtn" style="padding:6px 10px;font-size:12px">🗑️ 비우기</button>
     </div>
     <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap">
-      <div class="row" style="gap:5px">
-        <button class="btn skCol" data-col="#22d3ee" style="width:24px;height:24px;padding:0;border-radius:50%;background:#22d3ee;border:2px solid #fff"></button>
-        <button class="btn skCol" data-col="#fbbf24" style="width:24px;height:24px;padding:0;border-radius:50%;background:#fbbf24"></button>
-        <button class="btn skCol" data-col="#ffffff" style="width:24px;height:24px;padding:0;border-radius:50%;background:#ffffff"></button>
-        <button class="btn skCol" data-col="#f87171" style="width:24px;height:24px;padding:0;border-radius:50%;background:#f87171"></button>
-        <button class="btn skCol" data-col="#34d399" style="width:24px;height:24px;padding:0;border-radius:50%;background:#34d399"></button>
+      <div class="row" style="gap:4px;flex-wrap:wrap;align-items:center">
+        <button class="btn skCol" data-col="#22d3ee" style="width:22px;height:22px;padding:0;border-radius:50%;background:#22d3ee;border:2px solid #fff"></button>
+        <button class="btn skCol" data-col="#3b82f6" style="width:22px;height:22px;padding:0;border-radius:50%;background:#3b82f6"></button>
+        <button class="btn skCol" data-col="#a855f7" style="width:22px;height:22px;padding:0;border-radius:50%;background:#a855f7"></button>
+        <button class="btn skCol" data-col="#ec4899" style="width:22px;height:22px;padding:0;border-radius:50%;background:#ec4899"></button>
+        <button class="btn skCol" data-col="#ef4444" style="width:22px;height:22px;padding:0;border-radius:50%;background:#ef4444"></button>
+        <button class="btn skCol" data-col="#f97316" style="width:22px;height:22px;padding:0;border-radius:50%;background:#f97316"></button>
+        <button class="btn skCol" data-col="#fbbf24" style="width:22px;height:22px;padding:0;border-radius:50%;background:#fbbf24"></button>
+        <button class="btn skCol" data-col="#22c55e" style="width:22px;height:22px;padding:0;border-radius:50%;background:#22c55e"></button>
+        <button class="btn skCol" data-col="#ffffff" style="width:22px;height:22px;padding:0;border-radius:50%;background:#ffffff"></button>
+        <button class="btn skCol" data-col="#94a3b8" style="width:22px;height:22px;padding:0;border-radius:50%;background:#94a3b8"></button>
+        <label title="직접 색 고르기" style="display:inline-flex;align-items:center;gap:3px;font-size:11px;padding:2px 7px;border-radius:999px;border:1px solid var(--line);cursor:pointer;background:rgba(255,255,255,.06)">🎨<input type="color" id="skCustomCol" value="#22d3ee" style="width:18px;height:18px;border:0;background:none;padding:0;cursor:pointer"></label>
       </div>
       <div class="row" style="gap:4px;margin-left:auto">
         <button class="btn skSize" data-size="2" style="padding:4px 9px;font-size:11px">얇게</button>
@@ -2767,6 +2773,7 @@ if($("stPhotoClear")) $("stPhotoClear").onclick = ()=>{ stPhotos.length=0; rende
   document.querySelectorAll(".skCol").forEach(b=>{
     b.onclick = ()=>{
       col = b.dataset.col;
+      if($("skCustomCol")) $("skCustomCol").value = col;
       if(tool === "eraser"){
         tool = "pen";
         document.querySelectorAll(".skTool").forEach(x=>x.classList.toggle("pri", x.dataset.tool==="pen"));
@@ -2775,6 +2782,14 @@ if($("stPhotoClear")) $("stPhotoClear").onclick = ()=>{ stPhotos.length=0; rende
       b.style.border = "2px solid #fff";
     };
   });
+  if($("skCustomCol")) $("skCustomCol").oninput = (e)=>{
+    col = e.target.value;
+    if(tool === "eraser"){
+      tool = "pen";
+      document.querySelectorAll(".skTool").forEach(x=>x.classList.toggle("pri", x.dataset.tool==="pen"));
+    }
+    document.querySelectorAll(".skCol").forEach(x=>x.style.border="none");
+  };
   document.querySelectorAll(".skSize").forEach(b=>{
     b.onclick = ()=>{
       size = Number(b.dataset.size) || 4;
