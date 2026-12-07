@@ -310,6 +310,7 @@ body.jarvis-mode #jarvisBtn{background:linear-gradient(135deg,#ffb020,#ff7b00);c
 
 <nav>
   <button class="active" data-tab="core">CORE 대화</button>
+  <button data-tab="sketch">✏️ 도안 스케치</button>
   <button data-tab="holo">3D 홀로데스크</button>
   <button data-tab="target">🎯 타깃 스캔</button>
   <button data-tab="study">📝 감상문·풀이</button>
@@ -428,6 +429,47 @@ body.jarvis-mode #jarvisBtn{background:linear-gradient(135deg,#ffb020,#ff7b00);c
   </div>
 </section>
 
+<!-- 1.5 BLUEPRINT SKETCH TAB -->
+<section id="tab-sketch" class="view">
+  <div style="flex:1;display:flex;flex-direction:column;padding:10px 12px;gap:8px;min-height:0">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+      <span class="mono" style="font-size:12px;color:var(--acc);font-weight:700">✏️ F.R.I.D.A.Y. 청사진 도안실</span>
+      <span class="small">대충 그려서 저장 후 이비한테 보내면 3D 제품 화보로!</span>
+    </div>
+    <div class="row" style="gap:5px;flex-wrap:wrap">
+      <button class="btn pri skTool" data-tool="pen" style="padding:6px 10px;font-size:12px">✏️ 펜</button>
+      <button class="btn skTool" data-tool="line" style="padding:6px 10px;font-size:12px">📏 직선</button>
+      <button class="btn skTool" data-tool="rect" style="padding:6px 10px;font-size:12px">▭ 네모</button>
+      <button class="btn skTool" data-tool="circle" style="padding:6px 10px;font-size:12px">◯ 원</button>
+      <button class="btn skTool" data-tool="eraser" style="padding:6px 10px;font-size:12px">🧹 지우개</button>
+      <button class="btn" id="skGridBtn" style="padding:6px 10px;font-size:12px">📐 격자: ON</button>
+      <button class="btn" id="skUndoBtn" style="padding:6px 10px;font-size:12px">↩️ 취소</button>
+      <button class="btn warn" id="skClearBtn" style="padding:6px 10px;font-size:12px">🗑️ 비우기</button>
+    </div>
+    <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap">
+      <div class="row" style="gap:5px">
+        <button class="btn skCol" data-col="#22d3ee" style="width:24px;height:24px;padding:0;border-radius:50%;background:#22d3ee;border:2px solid #fff"></button>
+        <button class="btn skCol" data-col="#fbbf24" style="width:24px;height:24px;padding:0;border-radius:50%;background:#fbbf24"></button>
+        <button class="btn skCol" data-col="#ffffff" style="width:24px;height:24px;padding:0;border-radius:50%;background:#ffffff"></button>
+        <button class="btn skCol" data-col="#f87171" style="width:24px;height:24px;padding:0;border-radius:50%;background:#f87171"></button>
+        <button class="btn skCol" data-col="#34d399" style="width:24px;height:24px;padding:0;border-radius:50%;background:#34d399"></button>
+      </div>
+      <div class="row" style="gap:4px;margin-left:auto">
+        <button class="btn skSize" data-size="2" style="padding:4px 9px;font-size:11px">얇게</button>
+        <button class="btn pri skSize" data-size="4" style="padding:4px 9px;font-size:11px">보통</button>
+        <button class="btn skSize" data-size="8" style="padding:4px 9px;font-size:11px">굵게</button>
+      </div>
+    </div>
+    <div id="skWrap" style="position:relative;flex:1;min-height:240px;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:#04101e">
+      <canvas id="skCanvas" style="width:100%;height:100%;display:block;touch-action:none;cursor:crosshair"></canvas>
+    </div>
+    <div class="row" style="gap:8px;align-items:center">
+      <button class="btn pri" id="skSaveBtn" style="flex:1">💾 도안 PNG 저장</button>
+      <div id="skDlWrap"></div>
+    </div>
+  </div>
+</section>
+
 <!-- 2. 3D HOLO DESK TAB (FULL 3D STAGE + FUSION) -->
 <section id="tab-holo" class="view">
   <div style="flex:1;display:flex;flex-direction:column;padding:10px 12px;gap:8px;min-height:0">
@@ -454,6 +496,7 @@ body.jarvis-mode #jarvisBtn{background:linear-gradient(135deg,#ffb020,#ff7b00);c
         <option value="sneaker">👟 스니커즈</option>
         <option value="watch">⌚ 스마트워치</option>
         <option value="coffee">☕ 머그컵</option>
+        <option value="pencil">✏️ 지호 하이브리드 샤프</option>
       </select>
       <span style="color:var(--acc);font-weight:700">+</span>
       <select id="holoSelB" class="inp" style="margin:0;flex:1;padding:7px 8px;font-size:12px">
@@ -473,6 +516,7 @@ body.jarvis-mode #jarvisBtn{background:linear-gradient(135deg,#ffb020,#ff7b00);c
         <option value="sneaker">👟 스니커즈</option>
         <option value="watch">⌚ 스마트워치</option>
         <option value="coffee">☕ 머그컵</option>
+        <option value="pencil">✏️ 지호 하이브리드 샤프</option>
       </select>
       <button class="btn pri" id="holoFuseBtn">⚡ 합체!</button>
     </div>
@@ -1977,6 +2021,13 @@ $("saveKeyBtn").onclick = ()=>{
       addCyl(m,0,0.15,0,0.52,0.58,0.88,16,[235,245,255],0.94,"#00e5ff");
       addBox(m,0.68+ex*0.3,0.15,0,0.2,0.28,0.1,[220,160,60],0.92,"#ffe066");
       addRingTube(m,0,-0.55-ex*0.3,0,0.18,0.28,0.06,12,[160,245,255],0.6,"#ffffff");
+    }else if(name === "pencil"){
+      addCyl(m,0,-1.05-ex*0.35,0,0.02,0.15,0.42,14,[215,230,245],0.95,"#00e5ff");
+      addCyl(m,0,-0.55-ex*0.2,0,0.16,0.16,0.52,14,[45,55,70],0.96,"#94a3b8");
+      addCyl(m,0,0.1,0,0.11,0.11,0.72,12,[240,190,65],0.95,"#ffe066");
+      addCyl(m,0,0.1,0,0.16,0.16,0.76,14,[0,210,255],0.32,"#00e5ff");
+      addRingTube(m,0,0.58+ex*0.2,0,0.13,0.18,0.07,14,[255,190,40],0.95,"#ffe066");
+      addBox(m,0,0.88+ex*0.4,0,0.18,0.18,0.18,[30,40,55],0.96,"#00e5ff");
     }else{
       addCyl(m,0,0,-0.32-ex*0.4,0.68,0.86,0.88,16,[235,75,95],0.92,"#ff8fa3");
       addCyl(m,0,0,0.18,0.9,0.9,0.12,16,[245,248,255],0.95,"#ffffff");
@@ -2587,6 +2638,189 @@ if($("stPhoto")) $("stPhoto").onchange = (e)=>{
   doneChime();
 };
 if($("stPhotoClear")) $("stPhotoClear").onclick = ()=>{ stPhotos.length=0; renderStPhotos(); };
+
+/* ---- Blueprint Sketchpad ---- */
+(function initSketchpad(){
+  const cv = $("skCanvas");
+  const wrap = $("skWrap");
+  if(!cv || !wrap) return;
+  const ctx = cv.getContext("2d");
+  const drawCv = document.createElement("canvas");
+  const drawCtx = drawCv.getContext("2d");
+  let tool = "pen", col = "#22d3ee", size = 4, showGrid = true;
+  let drawing = false, sx = 0, sy = 0, snap = null;
+  const undoStack = [];
+
+  function syncSize(){
+    const r = wrap.getBoundingClientRect();
+    const w = Math.max(320, Math.round(r.width || 600));
+    const h = Math.max(260, Math.round(r.height || 360));
+    if(cv.width === w && cv.height === h) return;
+    const prev = drawCv.width > 0 ? drawCtx.getImageData(0,0,drawCv.width,drawCv.height) : null;
+    cv.width = drawCv.width = w;
+    cv.height = drawCv.height = h;
+    if(prev) drawCtx.putImageData(prev, 0, 0);
+    render();
+  }
+  function pushUndo(){
+    try{
+      undoStack.push(drawCtx.getImageData(0,0,drawCv.width,drawCv.height));
+      if(undoStack.length > 25) undoStack.shift();
+    }catch(e){}
+  }
+  function renderGrid(targetCtx, w, h){
+    targetCtx.fillStyle = "#04101e";
+    targetCtx.fillRect(0,0,w,h);
+    if(!showGrid) return;
+    targetCtx.strokeStyle = "rgba(0,229,255,0.11)";
+    targetCtx.lineWidth = 1;
+    for(let x=0; x<w; x+=24){ targetCtx.beginPath(); targetCtx.moveTo(x,0); targetCtx.lineTo(x,h); targetCtx.stroke(); }
+    for(let y=0; y<h; y+=24){ targetCtx.beginPath(); targetCtx.moveTo(0,y); targetCtx.lineTo(w,y); targetCtx.stroke(); }
+    targetCtx.strokeStyle = "rgba(0,229,255,0.22)";
+    for(let x=0; x<w; x+=120){ targetCtx.beginPath(); targetCtx.moveTo(x,0); targetCtx.lineTo(x,h); targetCtx.stroke(); }
+    for(let y=0; y<h; y+=120){ targetCtx.beginPath(); targetCtx.moveTo(0,y); targetCtx.lineTo(w,y); targetCtx.stroke(); }
+  }
+  function render(){
+    renderGrid(ctx, cv.width, cv.height);
+    ctx.drawImage(drawCv, 0, 0);
+  }
+  function pt(e){
+    const r = cv.getBoundingClientRect();
+    return { x: (e.clientX - r.left) * (cv.width / r.width), y: (e.clientY - r.top) * (cv.height / r.height) };
+  }
+  function strokeShape(tCtx, x0, y0, x1, y1){
+    tCtx.save();
+    tCtx.lineCap = "round"; tCtx.lineJoin = "round";
+    tCtx.strokeStyle = tool === "eraser" ? "rgba(0,0,0,1)" : col;
+    tCtx.lineWidth = tool === "eraser" ? size * 4 : size;
+    if(tool === "eraser") tCtx.globalCompositeOperation = "destination-out";
+    tCtx.beginPath();
+    if(tool === "line"){ tCtx.moveTo(x0,y0); tCtx.lineTo(x1,y1); }
+    else if(tool === "rect"){ tCtx.rect(x0,y0,x1-x0,y1-y0); }
+    else if(tool === "circle"){
+      const rad = Math.hypot(x1-x0, y1-y0);
+      tCtx.arc(x0, y0, rad, 0, Math.PI*2);
+    }
+    tCtx.stroke();
+    tCtx.restore();
+  }
+
+  cv.addEventListener("pointerdown", e=>{
+    syncSize();
+    cv.setPointerCapture(e.pointerId);
+    const p = pt(e);
+    drawing = true; sx = p.x; sy = p.y;
+    pushUndo();
+    if(tool === "pen" || tool === "eraser"){
+      drawCtx.save();
+      drawCtx.lineCap = "round"; drawCtx.lineJoin = "round";
+      drawCtx.strokeStyle = tool === "eraser" ? "rgba(0,0,0,1)" : col;
+      drawCtx.lineWidth = tool === "eraser" ? size * 4 : size;
+      if(tool === "eraser") drawCtx.globalCompositeOperation = "destination-out";
+      drawCtx.beginPath(); drawCtx.moveTo(sx, sy); drawCtx.lineTo(sx+0.01, sy+0.01); drawCtx.stroke();
+      drawCtx.restore();
+      render();
+    }else{
+      snap = drawCtx.getImageData(0,0,drawCv.width,drawCv.height);
+    }
+  });
+  cv.addEventListener("pointermove", e=>{
+    if(!drawing) return;
+    const p = pt(e);
+    if(tool === "pen" || tool === "eraser"){
+      drawCtx.save();
+      drawCtx.lineCap = "round"; drawCtx.lineJoin = "round";
+      drawCtx.strokeStyle = tool === "eraser" ? "rgba(0,0,0,1)" : col;
+      drawCtx.lineWidth = tool === "eraser" ? size * 4 : size;
+      if(tool === "eraser") drawCtx.globalCompositeOperation = "destination-out";
+      drawCtx.beginPath(); drawCtx.moveTo(sx, sy); drawCtx.lineTo(p.x, p.y); drawCtx.stroke();
+      drawCtx.restore();
+      sx = p.x; sy = p.y;
+      render();
+    }else{
+      if(snap) drawCtx.putImageData(snap, 0, 0);
+      render();
+      strokeShape(ctx, sx, sy, p.x, p.y);
+    }
+  });
+  function endDraw(e){
+    if(!drawing) return;
+    drawing = false;
+    if(tool !== "pen" && tool !== "eraser"){
+      const p = pt(e);
+      if(snap) drawCtx.putImageData(snap, 0, 0);
+      strokeShape(drawCtx, sx, sy, p.x, p.y);
+      snap = null;
+      render();
+    }
+  }
+  cv.addEventListener("pointerup", endDraw);
+  cv.addEventListener("pointercancel", ()=>{ drawing=false; snap=null; render(); });
+
+  document.querySelectorAll(".skTool").forEach(b=>{
+    b.onclick = ()=>{
+      tool = b.dataset.tool;
+      document.querySelectorAll(".skTool").forEach(x=>x.classList.remove("pri"));
+      b.classList.add("pri");
+    };
+  });
+  document.querySelectorAll(".skCol").forEach(b=>{
+    b.onclick = ()=>{
+      col = b.dataset.col;
+      if(tool === "eraser"){
+        tool = "pen";
+        document.querySelectorAll(".skTool").forEach(x=>x.classList.toggle("pri", x.dataset.tool==="pen"));
+      }
+      document.querySelectorAll(".skCol").forEach(x=>x.style.border="none");
+      b.style.border = "2px solid #fff";
+    };
+  });
+  document.querySelectorAll(".skSize").forEach(b=>{
+    b.onclick = ()=>{
+      size = Number(b.dataset.size) || 4;
+      document.querySelectorAll(".skSize").forEach(x=>x.classList.remove("pri"));
+      b.classList.add("pri");
+    };
+  });
+  $("skGridBtn").onclick = ()=>{
+    showGrid = !showGrid;
+    $("skGridBtn").textContent = "📐 격자: " + (showGrid ? "ON" : "OFF");
+    render();
+  };
+  $("skUndoBtn").onclick = ()=>{
+    if(!undoStack.length) return;
+    drawCtx.putImageData(undoStack.pop(), 0, 0);
+    render();
+  };
+  $("skClearBtn").onclick = ()=>{
+    pushUndo();
+    drawCtx.clearRect(0,0,drawCv.width,drawCv.height);
+    render();
+  };
+  $("skSaveBtn").onclick = ()=>{
+    syncSize();
+    const out = document.createElement("canvas");
+    out.width = cv.width; out.height = cv.height;
+    const octx = out.getContext("2d");
+    renderGrid(octx, out.width, out.height);
+    octx.drawImage(drawCv, 0, 0);
+    out.toBlob(blob=>{
+      if(!blob) return;
+      const u = URL.createObjectURL(blob);
+      const w = $("skDlWrap"); w.innerHTML = "";
+      const a = document.createElement("a");
+      a.href = u; a.download = "friday_blueprint.png";
+      a.className = "btn pri"; a.textContent = "📥 저장 완료 (다시 받기)";
+      w.appendChild(a);
+      a.click();
+      doneChime();
+    }, "image/png");
+  };
+  document.querySelectorAll('nav button[data-tab="sketch"]').forEach(btn=>{
+    btn.addEventListener("click", ()=> setTimeout(syncSize, 60));
+  });
+  window.addEventListener("resize", ()=>{ if($("tab-sketch").classList.contains("active")) syncSize(); });
+})();
 </script>
 </body>
 </html>
