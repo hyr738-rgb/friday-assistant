@@ -1,0 +1,18 @@
+{
+  "name": "프라이데이 · F.R.I.D.A.Y.",
+  "short_name": "프라이데이",
+  "description": "김지호님 전담 AI 비서 — 음성 대화, 검색, 날씨, PPT, 사진 보정",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#02070f",
+  "theme_color": "#02070f",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "icon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "any" },
+    { "src": "icon.svg", "type": "image/svg+xml", "sizes": "any", "purpose": "maskable" }
+  ]
+}

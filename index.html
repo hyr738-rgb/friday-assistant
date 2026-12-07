@@ -1,0 +1,2589 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>프라이데이 · F.R.I.D.A.Y.</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#02070f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="프라이데이">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{
+  --bg:#02070f;
+  --bg2:#061626;
+  --card:rgba(7,25,42,.86);
+  --card2:rgba(11,36,58,.92);
+  --line:#155475;
+  --fg:#e6f8ff;
+  --mut:#77b7d1;
+  --acc:#00e5ff;
+  --acc2:#9af6ff;
+  --spidey:#ff2a4b;
+  --spidey2:#ff6b81;
+  --warn:#ffb020;
+  --ok:#2ee59d;
+  --err:#ff3b5c;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:"Pretendard",system-ui,-apple-system,"Malgun Gothic",sans-serif}
+body{
+  display:flex;flex-direction:column;
+  max-width:860px;margin:0 auto;position:relative;
+  background:
+    radial-gradient(circle at 50% 24%, rgba(0,229,255,.18) 0%, rgba(4,24,42,.82) 48%, #020810 88%),
+    repeating-linear-gradient(0deg, rgba(0,229,255,.045) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(90deg, rgba(0,229,255,.045) 0 1px, transparent 1px 28px),
+    #020810;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  overflow-x:hidden;
+}
+#spideyBg{
+  position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:1;
+}
+#spideyBg .pulseSlow{animation:spPulse 3.2s ease-in-out infinite}
+#spideyBg .spinCW{transform-origin:200px 360px;animation:jarvisCW 26s linear infinite}
+#spideyBg .spinCCW{transform-origin:200px 360px;animation:jarvisCCW 18s linear infinite}
+#spideyBg .sweepCone{transform-origin:200px 360px;animation:jarvisCW 9s linear infinite}
+@keyframes jarvisCW{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes jarvisCCW{from{transform:rotate(360deg)}to{transform:rotate(0deg)}}
+@keyframes spPulse{0%,100%{opacity:.52}50%{opacity:.92}}
+/* Subtle HUD scan sweep */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:linear-gradient(180deg, transparent 0%, rgba(0,229,255,.05) 50%, transparent 100%);
+  height:140px;animation:sweep 7s linear infinite;
+}
+@keyframes sweep{0%{transform:translateY(-140px)}100%{transform:translateY(100vh)}}
+
+/* Emergency Red Alert Mode */
+body.emergency{
+  --acc:#ff3b5c;--acc2:#ff9eb0;--line:#8c1b2f;
+  background:
+    radial-gradient(circle at 50% 20%, rgba(255,59,92,.28) 0%, rgba(45,6,14,.92) 60%, #120205 100%);
+}
+body.emergency #orb{border-color:#ff3b5c;box-shadow:0 0 42px #ff3b5c,inset 0 0 24px #8c1b2f}
+
+.mono{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace}
+
+/* Top HUD Header */
+header{
+  position:relative;z-index:1;
+  padding:10px 14px 6px;
+  display:flex;justify-content:space-between;align-items:center;
+  border-bottom:1px solid var(--line);
+  background:rgba(3,13,24,.82);
+  backdrop-filter:blur(8px);
+}
+.brand{display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:blink 2s infinite}
+.dot.off{background:var(--warn);box-shadow:0 0 10px var(--warn)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+h1{margin:0;font-size:12px;letter-spacing:2.5px;color:var(--acc);text-shadow:0 0 8px rgba(0,229,255,.55)}
+.subbrand{font-size:10px;color:var(--mut);letter-spacing:.8px}
+#clk{text-align:right;font-size:14px;font-weight:700;color:var(--acc)}
+#clk small{display:block;font-size:10px;font-weight:400;color:var(--mut)}
+
+/* Weather Telemetry Strip */
+#wxStrip{
+  position:relative;z-index:1;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:7px 14px;background:rgba(6,24,40,.82);
+  border-bottom:1px solid var(--line);font-size:12px;
+}
+#wxMain{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+#wxTemp{font-size:16px;font-weight:700;color:var(--acc2)}
+#wxDesc{color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#wxAq{font-size:11px;color:var(--ok);white-space:nowrap}
+#wxRef{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:8px;padding:3px 8px;font-size:11px;cursor:pointer}
+
+/* Navigation Tabs */
+nav{position:relative;z-index:1;display:flex;gap:6px;padding:8px 12px 4px;overflow-x:auto}
+nav button{
+  flex:1;min-width:68px;padding:7px 6px;border-radius:10px;
+  border:1px solid var(--line);background:var(--card);color:var(--mut);
+  font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;
+}
+nav button.active{background:rgba(0,229,255,.15);border-color:var(--acc);color:var(--acc2);box-shadow:0 0 12px rgba(0,229,255,.22)}
+
+/* Tab Views */
+.view{position:relative;z-index:1;display:none;flex:1;flex-direction:column;min-height:0;overflow:hidden}
+.view.active{display:flex}
+
+/* Orb Stage with HUD Reticle */
+#stage{
+  display:flex;flex-direction:column;align-items:center;padding:12px 0 6px;position:relative;
+  margin:4px 12px 0;border:1px solid rgba(0,229,255,.28);border-radius:14px;
+  background:radial-gradient(circle at 50% 45%, rgba(0,229,255,.11), rgba(2,16,30,.55) 68%, transparent 85%);
+  box-shadow:inset 0 0 28px rgba(0,229,255,.10);
+}
+.hudCorner{position:absolute;width:12px;height:12px;border-color:var(--acc);border-style:solid;opacity:.8}
+.tl{top:6px;left:6px;border-width:2px 0 0 2px}
+.tr{top:6px;right:6px;border-width:2px 2px 0 0}
+.bl{bottom:6px;left:6px;border-width:0 0 2px 2px}
+.br{bottom:6px;right:6px;border-width:0 2px 2px 0}
+
+#orb{
+  width:126px;height:126px;border-radius:50%;border:2.5px solid var(--acc);
+  cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle,rgba(0,229,255,.42) 0 24%,rgba(0,140,210,.28) 46%,#041728 74% 100%);
+  box-shadow:0 0 38px rgba(0,229,255,.65),inset 0 0 28px rgba(0,229,255,.55);
+  transition:transform .2s;
+}
+#orb svg{width:84px;height:84px;z-index:2;filter:drop-shadow(0 0 10px #00e5ff);pointer-events:none}
+#orb::before{
+  content:"";position:absolute;inset:-16px;border-radius:50%;
+  background:repeating-conic-gradient(#00e5ff 0 2deg,transparent 2deg 9deg,#ffb020 9deg 10deg,transparent 10deg 18deg);
+  -webkit-mask:radial-gradient(circle,transparent 63%,#000 64% 82%,transparent 83%);
+  mask:radial-gradient(circle,transparent 63%,#000 64% 82%,transparent 83%);
+  animation:rot 12s linear infinite;
+}
+#orb::after{
+  content:"";position:absolute;inset:-8px;border-radius:50%;
+  border:2px dashed rgba(0,229,255,.85);
+  box-shadow:0 0 18px rgba(0,229,255,.5);
+  animation:rotRev 7s linear infinite;
+}
+#orb.listening,#orb.wake{box-shadow:0 0 36px var(--ok),inset 0 0 22px #0b7a5e;border-color:var(--ok)}
+#orb.listening::before,#orb.speaking::before,#orb.thinking::before{animation-duration:2.2s}
+#orb.thinking{filter:hue-rotate(25deg)}
+#orb.speaking{animation:pulse .65s ease-in-out infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes rotRev{to{transform:rotate(-360deg)}}
+@keyframes pulse{50%{transform:scale(1.07)}}
+
+#stateRow{display:flex;align-items:center;gap:6px;margin-top:14px;flex-wrap:wrap;justify-content:center}
+#state{font-size:11px;letter-spacing:1.2px;color:var(--acc)}
+#wakeBtn,#sosBtn{
+  border:1.5px solid rgba(0,229,255,.65);background:rgba(7,25,42,.92);color:var(--acc2);
+  border-radius:14px;padding:4px 11px;font-size:11px;font-weight:700;cursor:pointer;
+  box-shadow:0 0 10px rgba(0,229,255,.22);
+}
+#wakeBtn.on{border-color:var(--ok);color:var(--ok);background:rgba(46,229,157,.16);box-shadow:0 0 14px rgba(46,229,157,.4)}
+#sosBtn{border-color:#ff2a4b;color:#ff8ea0;box-shadow:0 0 12px rgba(255,42,75,.3)}
+
+/* Quick Chips */
+#chips{display:flex;gap:6px;padding:6px 12px;overflow-x:auto}
+.chip{
+  border:1px solid var(--line);background:var(--card);color:var(--fg);
+  border-radius:16px;padding:5px 10px;font-size:11px;cursor:pointer;white-space:nowrap;
+}
+
+/* Chat Log */
+#log{
+  flex:1;overflow-y:auto;padding:8px 12px;
+  display:flex;flex-direction:column;gap:8px;
+  border-top:1px solid var(--line);
+}
+.m{max-width:88%;padding:9px 12px;border-radius:13px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.u{align-self:flex-end;background:linear-gradient(135deg,#0099cc,#005b8f);color:#fff;box-shadow:0 2px 12px rgba(0,180,255,.25)}
+.a{align-self:flex-start;background:var(--card);border:1px solid var(--line);color:var(--fg);backdrop-filter:blur(6px)}
+.sys{align-self:center;font-size:11px;color:var(--mut);text-align:center}
+.m img{max-width:180px;border-radius:8px;margin-top:6px;display:block;border:1px solid var(--line)}
+.dlLink,.callLink{
+  display:inline-block;margin-top:8px;margin-right:6px;padding:7px 12px;border-radius:10px;
+  background:rgba(0,229,255,.15);border:1px solid var(--acc);color:var(--acc2);
+  text-decoration:none;font-size:13px;font-weight:600;cursor:pointer;
+}
+.callLink.sos{background:rgba(255,59,92,.25);border-color:#ff3b5c;color:#fff;font-size:14px}
+.callLink.cancel{background:transparent;border-color:var(--line);color:var(--mut)}
+.srcList{margin-top:6px;display:flex;flex-direction:column;gap:4px}
+.srcLink{color:var(--acc);font-size:12px;text-decoration:none;display:block}
+
+/* Input Bar */
+#bar{display:flex;gap:5px;padding:8px 10px 10px;border-top:1px solid var(--line);background:rgba(3,13,24,.92);align-items:center}
+#txt{
+  flex:1;min-width:0;padding:10px 12px;border-radius:20px;
+  border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:14px;
+}
+.btn{
+  border:1px solid var(--line);border-radius:18px;min-height:38px;padding:0 10px;
+  background:var(--card);color:var(--fg);font-size:13px;cursor:pointer;
+}
+.btn.pri{background:var(--acc);color:#001e2b;border-color:var(--acc);font-weight:700}
+.btn.call{border-color:var(--ok);color:var(--ok)}
+#photoPreview{
+  display:none;align-items:center;gap:8px;padding:6px 12px;
+  background:var(--card2);border-top:1px solid var(--line);font-size:12px;color:var(--acc2);
+}
+#photoPreview.on{display:flex}
+#photoPreview img{width:38px;height:38px;object-fit:cover;border-radius:6px;border:1px solid var(--acc)}
+
+/* Other Tabs Panels */
+.panelScroll{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;backdrop-filter:blur(6px)}
+.box h3{margin:0 0 8px;font-size:13px;color:var(--acc);letter-spacing:1px}
+.inp{
+  width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--line);
+  background:var(--bg2);color:var(--fg);font-size:14px;margin-bottom:8px;
+}
+.row{display:flex;gap:8px;align-items:center}
+.small{font-size:11px;color:var(--mut)}
+.attr{font-size:10px;color:var(--mut);margin-top:4px}
+.compareGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.compareGrid img{width:100%;border-radius:8px;border:1px solid var(--line)}
+.noteItem{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(20,77,107,.5);font-size:13px}
+.noteItem:last-child{border-bottom:0}
+@keyframes spinCW{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes spinCCW{from{transform:translate(-50%,-50%) rotate(360deg)}to{transform:translate(-50%,-50%) rotate(0deg)}}
+@keyframes coreGlow{0%,100%{box-shadow:0 0 22px rgba(0,229,255,.55),0 0 55px rgba(0,229,255,.22),inset 0 0 18px rgba(0,229,255,.45)}50%{box-shadow:0 0 34px rgba(0,229,255,.9),0 0 80px rgba(0,229,255,.42),inset 0 0 26px rgba(154,246,255,.7)}}
+#stage{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 44%,rgba(0,229,255,.2),rgba(4,12,26,.92) 72%) !important;border:1px solid rgba(0,229,255,.35) !important;box-shadow:inset 0 0 40px rgba(0,229,255,.12)}
+#orb{animation:coreGlow 2.8s ease-in-out infinite;background:radial-gradient(circle,rgba(0,229,255,.28),rgba(4,18,38,.92)) !important}
+.qTelemetry{position:absolute;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:1.2px;color:rgba(154,246,255,.78);pointer-events:none;z-index:2}
+body.jarvis-mode{--acc:#ffb020;--acc2:#ffe066;--line:rgba(255,176,32,.42);--bg:#0b0803;--panel:rgba(26,18,6,.84)}
+body.jarvis-mode #stage{background:radial-gradient(circle at 50% 44%,rgba(255,176,32,.24),rgba(18,12,4,.94) 72%) !important;border-color:rgba(255,176,32,.48) !important;box-shadow:inset 0 0 42px rgba(255,176,32,.16)}
+body.jarvis-mode #orb{background:radial-gradient(circle,rgba(255,176,32,.34),rgba(28,18,4,.92)) !important;box-shadow:0 0 28px rgba(255,176,32,.7),0 0 65px rgba(255,176,32,.28),inset 0 0 22px rgba(255,224,102,.55)}
+body.jarvis-mode .qTelemetry{color:rgba(255,224,102,.85)}
+body.jarvis-mode #jarvisBtn{background:linear-gradient(135deg,#ffb020,#ff7b00);color:#1a0f00;border-color:#ffe066;font-weight:800}
+</style>
+</head>
+<body>
+<svg id="spideyBg" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <radialGradient id="holoGlow" cx="50%" cy="42%" r="62%">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.34"/>
+      <stop offset="45%" stop-color="#0066aa" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#020810" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sweepGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#00e5ff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="800" fill="url(#holoGlow)"/>
+  <!-- Perspective Stark Floor Grid -->
+  <g stroke="#00e5ff" stroke-opacity="0.2" stroke-width="0.9" fill="none">
+    <line x1="200" y1="360" x2="0" y2="800"/><line x1="200" y1="360" x2="70" y2="800"/>
+    <line x1="200" y1="360" x2="140" y2="800"/><line x1="200" y1="360" x2="260" y2="800"/>
+    <line x1="200" y1="360" x2="330" y2="800"/><line x1="200" y1="360" x2="400" y2="800"/>
+    <line x1="0" y1="530" x2="400" y2="530"/><line x1="0" y1="610" x2="400" y2="610"/><line x1="0" y1="700" x2="400" y2="700"/>
+  </g>
+  <!-- Sweeping J.A.R.V.I.S. Radar Sector -->
+  <g class="sweepCone">
+    <path d="M200,360 L200,120 A240,240 0 0,1 370,190 Z" fill="url(#sweepGrad)"/>
+    <line x1="200" y1="360" x2="200" y2="120" stroke="#00e5ff" stroke-opacity="0.45" stroke-width="1.2"/>
+  </g>
+  <!-- Rotating Concentric J.A.R.V.I.S. Arc Rings -->
+  <g class="spinCW" stroke="#00e5ff" fill="none">
+    <circle cx="200" cy="360" r="145" stroke-opacity="0.38" stroke-width="2" stroke-dasharray="32 14 8 14"/>
+    <circle cx="200" cy="360" r="215" stroke-opacity="0.22" stroke-width="1.5" stroke-dasharray="60 22"/>
+    <circle cx="200" cy="360" r="270" stroke-opacity="0.14" stroke-width="1" stroke-dasharray="4 10"/>
+  </g>
+  <g class="spinCCW" stroke="#ffb020" fill="none">
+    <circle cx="200" cy="360" r="178" stroke-opacity="0.32" stroke-width="1.6" stroke-dasharray="18 28 6 18"/>
+    <circle cx="200" cy="360" r="112" stroke="#00e5ff" stroke-opacity="0.42" stroke-width="2.2" stroke-dasharray="22 12"/>
+  </g>
+  <!-- Side Telemetry Scales & Neural Nodes -->
+  <g class="pulseSlow" stroke="#00e5ff" stroke-opacity="0.35" stroke-width="1.2" fill="none">
+    <path d="M16,140 L28,140 M16,180 L24,180 M16,220 L30,220 M16,260 L24,260 M16,300 L28,300 M16,340 L24,340 M16,380 L30,380"/>
+    <path d="M384,140 L372,140 M384,180 L376,180 M384,220 L370,220 M384,260 L376,260 M384,300 L372,300 M384,340 L376,340 M384,380 L370,380"/>
+    <ellipse cx="200" cy="650" rx="160" ry="36" stroke-opacity="0.3" stroke-width="1.3"/>
+    <ellipse cx="200" cy="650" rx="95" ry="20" stroke="#ffb020" stroke-opacity="0.36" stroke-width="1.2"/>
+    <circle cx="52" cy="180" r="2.5" fill="#00e5ff"/><circle cx="348" cy="240" r="2.5" fill="#ffb020"/>
+    <circle cx="70" cy="510" r="2.5" fill="#00e5ff"/><circle cx="330" cy="540" r="2.5" fill="#00e5ff"/>
+  </g>
+</svg>
+
+<header>
+  <div class="brand">
+    <span id="netDot" class="dot"></span>
+    <div>
+      <h1 class="mono">F.R.I.D.A.Y. OS v5.0</h1>
+      <div class="subbrand" id="netLabel">ONLINE · 김지호님 전담 비서</div>
+    </div>
+  </div>
+  <div id="clk" class="mono">--:--:--<small>로딩 중</small></div>
+</header>
+
+<div id="wxStrip">
+  <div id="wxMain">
+    <span id="wxTemp" class="mono">--°C</span>
+    <span id="wxDesc">충남 아산시 용화동 날씨 불러오는 중…</span>
+  </div>
+  <span id="wxAq" class="mono">미세먼지 --</span>
+  <button id="wxRef" title="날씨 새로고침">↻</button>
+</div>
+
+<nav>
+  <button class="active" data-tab="core">CORE 대화</button>
+  <button data-tab="holo">3D 홀로데스크</button>
+  <button data-tab="target">🎯 타깃 스캔</button>
+  <button data-tab="study">📝 감상문·풀이</button>
+  <button data-tab="search">구글링 검색</button>
+  <button data-tab="ppt">PPT 스튜디오</button>
+  <button data-tab="vision">화질 개선</button>
+  <button data-tab="tech">연락처·설정</button>
+</nav>
+
+<!-- 1. CORE TAB -->
+<section id="tab-core" class="view active">
+  <div id="stage">
+    <span class="hudCorner tl"></span><span class="hudCorner tr"></span>
+    <span class="hudCorner bl"></span><span class="hudCorner br"></span>
+    <span class="qTelemetry" style="top:8px;left:12px">SYS · 99.9%</span>
+    <span class="qTelemetry" style="top:8px;right:12px;color:#ffb020">QUANTUM CORE</span>
+    <span class="qTelemetry" style="bottom:36px;left:12px">ASAN · KR</span>
+    <span class="qTelemetry" style="bottom:36px;right:12px">E.D.I.T.H. OS</span>
+    <!-- Rotating Radar Sweep + Dual Orbital Rings -->
+    <div style="position:absolute;left:50%;top:43%;width:210px;height:210px;border-radius:50%;background:conic-gradient(from 0deg,rgba(0,229,255,.22) 0deg,transparent 55deg,transparent 360deg);animation:spinCW 5.5s linear infinite;pointer-events:none;z-index:1"></div>
+    <svg viewBox="0 0 220 220" style="position:absolute;left:50%;top:43%;width:206px;height:206px;animation:spinCW 20s linear infinite;pointer-events:none;z-index:1">
+      <circle cx="110" cy="110" r="102" stroke="#00e5ff" stroke-opacity="0.32" stroke-width="1.2" stroke-dasharray="14 8 3 8" fill="none"/>
+      <circle cx="110" cy="110" r="88" stroke="#ffb020" stroke-opacity="0.3" stroke-width="1" stroke-dasharray="4 10" fill="none"/>
+    </svg>
+    <svg viewBox="0 0 220 220" style="position:absolute;left:50%;top:43%;width:164px;height:164px;animation:spinCCW 13s linear infinite;pointer-events:none;z-index:1">
+      <circle cx="110" cy="110" r="96" stroke="#9af6ff" stroke-opacity="0.45" stroke-width="1.5" stroke-dasharray="24 14" fill="none"/>
+      <circle cx="110" cy="110" r="78" stroke="#ff2a4b" stroke-opacity="0.32" stroke-width="1" stroke-dasharray="6 12" fill="none"/>
+    </svg>
+    <button id="orb" aria-label="프라이데이에게 말하기" style="position:relative;z-index:3">
+      <svg viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="44" stroke="#00e5ff" stroke-opacity="0.65" stroke-width="1.6" stroke-dasharray="8 4"/>
+        <circle cx="50" cy="50" r="35" stroke="#ffb020" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="3 5"/>
+        <line x1="14" y1="40" x2="14" y2="60" stroke="#00e5ff" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="22" y1="31" x2="22" y2="69" stroke="#9af6ff" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="78" y1="31" x2="78" y2="69" stroke="#9af6ff" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="86" y1="40" x2="86" y2="60" stroke="#00e5ff" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="43" y="26" width="14" height="26" rx="7" fill="rgba(0,229,255,0.45)" stroke="#ffffff" stroke-width="2.4"/>
+        <path d="M34,47 a16,16 0 0,0 32,0" stroke="#00e5ff" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="50" y1="63" x2="50" y2="75" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+        <line x1="40" y1="75" x2="60" y2="75" stroke="#00e5ff" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <div id="stateRow">
+      <span id="state" class="mono">STANDBY · ONLINE</span>
+      <button id="jarvisBtn" style="background:rgba(255,176,32,.14);border-color:#ffb020;color:#ffe066">⚡ 골드 모드</button>
+      <button id="satBtn" style="background:rgba(0,229,255,.14);border-color:#00e5ff;color:#9af6ff">🛰️ 위성·브리핑</button>
+      <button id="droneBtn" style="background:rgba(0,229,255,.14);border-color:#00e5ff;color:#9af6ff">🛸 드론 출격</button>
+      <button id="wakeBtn">🎙 "프라이데이" 대기</button>
+      <button id="sosBtn">🚨 비상사태</button>
+    </div>
+  </div>
+  <div id="chips">
+    <button class="chip" data-cmd="오늘 브리핑 해줘">⚡ 오늘 브리핑</button>
+    <button class="chip" data-cmd="용화동 날씨 어때?">🌦 용화동 날씨</button>
+    <button class="chip" data-cmd="요즘 뭐해? 심심해">💬 일상 토크</button>
+    <button class="chip" data-cmd="인공지능의 미래 검색해줘">🔍 구글링</button>
+    <button class="chip" data-cmd="우주 탐사 기술 PPT 만들어줘">📊 PPT 제작</button>
+  </div>
+  <div id="satScanBox" style="display:none;margin:0 10px 6px;padding:10px 12px;border-radius:12px;border:1px solid rgba(0,229,255,.55);background:linear-gradient(135deg,rgba(4,24,42,.94),rgba(2,10,20,.96));box-shadow:0 0 18px rgba(0,229,255,.18);position:relative">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <span class="mono" style="font-size:11px;font-weight:700;color:#00e5ff;letter-spacing:1px">🛰️ ORBITAL SCAN · 충남 아산시 용화동</span>
+      <button id="satCloseBtn" class="btn" style="min-height:22px;padding:0 6px;font-size:10px;border-color:#00e5ff;color:#9af6ff">✕</button>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <canvas id="satCanvas" width="120" height="100" style="width:120px;height:100px;flex:0 0 120px;border-radius:10px;border:1px solid rgba(0,229,255,.35);background:rgba(2,12,24,.9)"></canvas>
+      <div id="satInfo" style="flex:1;font-size:11.5px;line-height:1.55;color:#d6f1ff">위성 연결 중…</div>
+    </div>
+    <div id="smartBriefRow" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(0,229,255,.22);font-size:11px;line-height:1.5;color:#bfeaff"></div>
+  </div>
+  <div id="edithDroneBox" style="display:none;margin:0 10px 6px;padding:10px 12px;border-radius:12px;border:1px solid rgba(0,229,255,.55);background:linear-gradient(135deg,rgba(4,22,38,.92),rgba(2,10,20,.96));box-shadow:0 0 18px rgba(0,229,255,.18);position:relative">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <span class="mono" style="font-size:11px;font-weight:700;color:#9af6ff;letter-spacing:1px">🛸 F.R.I.D.A.Y. · ORBITAL DRONE STRIKE</span>
+      <button id="droneCloseBtn" class="btn" style="min-height:22px;padding:0 6px;font-size:10px;border-color:#00e5ff;color:#9af6ff">✕</button>
+    </div>
+    <div style="position:relative">
+      <canvas id="droneCanvas" width="340" height="135" style="width:100%;height:135px;border-radius:10px;border:1px solid rgba(0,229,255,.45);background:radial-gradient(circle at 25% 50%,rgba(0,229,255,.18),rgba(2,8,18,.96));display:block;touch-action:manipulation"></canvas>
+      <span id="droneScore" class="mono" style="position:absolute;top:6px;left:8px;font-size:10px;color:#9af6ff;pointer-events:none">TARGETS: 0 · 터치해서 드론 레이저 발사!</span>
+    </div>
+  </div>
+  <div id="jarvisSuitBox" style="display:none;margin:0 10px 6px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,176,32,.55);background:linear-gradient(135deg,rgba(36,22,4,.92),rgba(16,10,2,.95));box-shadow:0 0 18px rgba(255,176,32,.18)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <span class="mono" style="font-size:11px;font-weight:700;color:#ffe066;letter-spacing:1px">🦾 F.R.I.D.A.Y. · TACTICAL SUIT</span>
+      <span id="suitStatus" class="mono" style="font-size:10px;color:#00ffaa">ALL SYSTEMS GO</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:11px;color:#ffe9a3;margin-bottom:8px">
+      <div style="background:rgba(255,176,32,.1);padding:5px 8px;border-radius:7px">⚡ 아크 리액터 <b id="sPower" class="mono" style="color:#fff">99.4%</b></div>
+      <div style="background:rgba(255,176,32,.1);padding:5px 8px;border-radius:7px">🛡️ 나노 아머 <b id="sArmor" class="mono" style="color:#fff">100%</b></div>
+      <div style="background:rgba(255,176,32,.1);padding:5px 8px;border-radius:7px">🚀 비행 추진기 <b id="sFlight" class="mono" style="color:#00ffaa">READY</b></div>
+      <div style="background:rgba(255,176,32,.1);padding:5px 8px;border-radius:7px">🎯 전술 리펄서 <b id="sWeapon" class="mono" style="color:#ffb020">ARMED</b></div>
+    </div>
+    <div class="row" style="gap:6px">
+      <button id="suitScanBtn" class="btn" style="flex:1;border-color:#ffb020;color:#ffe066;font-size:11.5px;min-height:30px">🔍 전체 슈트 스캔</button>
+      <button id="suitDeployBtn" class="btn pri" style="flex:1;background:linear-gradient(135deg,#ffb020,#ff7b00);color:#1a0f00;font-weight:800;font-size:11.5px;min-height:30px">🚀 출격 · 전투 씬</button>
+    </div>
+    <div id="battleWrap" style="display:none;margin-top:8px;position:relative">
+      <canvas id="battleCanvas" width="340" height="135" style="width:100%;height:135px;border-radius:10px;border:1px solid rgba(255,176,32,.5);background:radial-gradient(circle at 25% 50%,rgba(255,120,20,.2),rgba(10,6,2,.96));display:block;touch-action:manipulation"></canvas>
+      <span id="battleScore" class="mono" style="position:absolute;top:6px;left:8px;font-size:10px;color:#ffe066;pointer-events:none">KILLS: 0 · 터치해서 리펄서 발사!</span>
+      <button id="battleCloseBtn" class="btn" style="position:absolute;top:4px;right:4px;min-height:22px;padding:0 6px;font-size:10px;border-color:#ffb020;color:#ffe066">✕</button>
+    </div>
+  </div>
+  <div id="log">
+    <div class="m sys">프라이데이 연결됐어요! 지호님, 뭐든 편하게 물어보시거나 시켜 주세요.</div>
+  </div>
+  <div id="photoPreview">
+    <img id="pvImg" alt="첨부 사진">
+    <span id="pvText">사진 첨부됨 · "화질 좋게 해줘"라고 말씀해 보세요</span>
+    <button class="btn" id="pvClear" style="min-height:28px;padding:0 8px">✕</button>
+  </div>
+  <input type="file" id="pic" accept="image/*" hidden>
+  <div id="bar">
+    <button class="btn call" id="callBtn" title="전화 걸기 (누르고 이름 말하기)">📞</button>
+    <button class="btn" id="imgBtn" title="사진 첨부">📷</button>
+    <input id="txt" placeholder="프라이데이에게 편하게 말해보세요…" autocomplete="off">
+    <button class="btn" id="muteBtn" title="목소리 켜기/끄기">🔊</button>
+    <button class="btn pri" id="sendBtn">전송</button>
+  </div>
+</section>
+
+<!-- 2. 3D HOLO DESK TAB (FULL 3D STAGE + FUSION) -->
+<section id="tab-holo" class="view">
+  <div style="flex:1;display:flex;flex-direction:column;padding:10px 12px;gap:8px;min-height:0">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span class="mono" style="font-size:12px;color:var(--acc);font-weight:700">🧊 STARK 3D HOLO-DESK</span>
+      <span id="holoModeTag" class="small mono" style="color:var(--acc2)">360° 터치 회전</span>
+    </div>
+    <canvas id="holoCanvas" width="720" height="720" style="flex:1;width:100%;min-height:260px;border-radius:14px;border:1px solid var(--line);background:radial-gradient(circle at 50% 50%,rgba(0,229,255,.15),rgba(2,8,18,.96));touch-action:none;display:block"></canvas>
+    <div class="row" style="gap:6px">
+      <select id="holoSelA" class="inp" style="margin:0;flex:1;padding:7px 8px;font-size:12px">
+        <option value="reactor">⚡ 아크 리액터</option>
+        <option value="glasses">🕶️ 프라이데이 안경</option>
+        <option value="helmet">🦾 택티컬 헬멧</option>
+        <option value="drone">🛸 프라이데이 드론</option>
+        <option value="spider">🕷️ 스파이더 코어</option>
+        <option value="rocket">🚀 로켓</option>
+        <option value="tesseract">💎 테서랙트</option>
+        <option value="cup">🍜 3분 뚜껑컵</option>
+        <option value="car">🚗 스포츠카</option>
+        <option value="phone">📱 스마트폰</option>
+        <option value="headset">🎧 헤드셋</option>
+        <option value="robot">🤖 미니 로봇</option>
+        <option value="guitar">🎸 일렉기타</option>
+        <option value="sneaker">👟 스니커즈</option>
+        <option value="watch">⌚ 스마트워치</option>
+        <option value="coffee">☕ 머그컵</option>
+      </select>
+      <span style="color:var(--acc);font-weight:700">+</span>
+      <select id="holoSelB" class="inp" style="margin:0;flex:1;padding:7px 8px;font-size:12px">
+        <option value="glasses">🕶️ 프라이데이 안경</option>
+        <option value="reactor">⚡ 아크 리액터</option>
+        <option value="helmet">🦾 택티컬 헬멧</option>
+        <option value="drone">🛸 프라이데이 드론</option>
+        <option value="spider">🕷️ 스파이더 코어</option>
+        <option value="rocket">🚀 로켓</option>
+        <option value="tesseract">💎 테서랙트</option>
+        <option value="cup">🍜 3분 뚜껑컵</option>
+        <option value="car">🚗 스포츠카</option>
+        <option value="phone">📱 스마트폰</option>
+        <option value="headset">🎧 헤드셋</option>
+        <option value="robot">🤖 미니 로봇</option>
+        <option value="guitar">🎸 일렉기타</option>
+        <option value="sneaker">👟 스니커즈</option>
+        <option value="watch">⌚ 스마트워치</option>
+        <option value="coffee">☕ 머그컵</option>
+      </select>
+      <button class="btn pri" id="holoFuseBtn">⚡ 합체!</button>
+    </div>
+    <div class="row" style="gap:6px">
+      <button class="btn" id="holoSingleBtn" style="flex:1">1개만 보기</button>
+      <button class="btn" id="holoSpin" style="flex:1">🔄 회전: ON</button>
+      <button class="btn" id="holoExplode" style="flex:1">💥 분해</button>
+      <button class="btn" id="holoZoomIn">+</button>
+      <button class="btn" id="holoZoomOut">-</button>
+    </div>
+  </div>
+</section>
+
+<!-- 2-B. TARGET SCANNER TAB -->
+<section id="tab-target" class="view">
+  <div class="panelScroll">
+    <div id="targetStage" style="position:relative;min-height:330px;border-radius:16px;border:1px solid rgba(0,229,255,0.45);background:radial-gradient(circle at 50% 35%, rgba(0,229,255,0.16), rgba(4,12,26,0.96));overflow:hidden;margin-bottom:10px;padding:38px 14px 14px">
+      <span class="hudCorner tl"></span><span class="hudCorner tr"></span>
+      <span class="hudCorner bl"></span><span class="hudCorner br"></span>
+      <div id="tStatusBadge" class="mono" style="position:absolute;top:10px;left:12px;font-size:11px;font-weight:700;letter-spacing:1px;z-index:4">TARGET LOCKED</div>
+      <button id="tRescanBtn" class="btn" style="position:absolute;top:8px;right:10px;padding:4px 8px;font-size:11px;z-index:4">🔄 재스캔</button>
+
+      <!-- Top Row: Compact Reticle + Identity -->
+      <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px">
+        <div style="position:relative;width:88px;height:88px;flex:0 0 88px;border:1px solid rgba(0,229,255,0.4);border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:rgba(0,20,40,0.75)">
+          <img id="tPhoto" alt="target" style="display:none;width:100%;height:100%;object-fit:cover;filter:contrast(1.1) saturate(0.85)">
+          <div id="tSilhouette" style="display:flex;flex-direction:column;align-items:center;justify-content:center;color:#00e5ff;opacity:0.85">
+            <svg width="48" height="48" viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="22" r="11" stroke="#00e5ff" stroke-width="1.8"/>
+              <path d="M14 54 C14 41 50 41 50 54" stroke="#00e5ff" stroke-width="1.8"/>
+            </svg>
+          </div>
+          <svg id="tReticle" viewBox="0 0 120 120" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:transform 0.45s ease">
+            <circle cx="60" cy="60" r="46" stroke="#00e5ff" stroke-opacity="0.7" stroke-width="1.4" stroke-dasharray="10 6" fill="none"/>
+            <circle cx="60" cy="60" r="32" stroke="#ffb020" stroke-opacity="0.6" stroke-width="1" stroke-dasharray="4 6" fill="none"/>
+            <line x1="60" y1="6" x2="60" y2="18" stroke="#00e5ff" stroke-width="1.8"/>
+            <line x1="60" y1="102" x2="60" y2="114" stroke="#00e5ff" stroke-width="1.8"/>
+            <line x1="6" y1="60" x2="18" y2="60" stroke="#00e5ff" stroke-width="1.8"/>
+            <line x1="102" y1="60" x2="114" y2="60" stroke="#00e5ff" stroke-width="1.8"/>
+          </svg>
+          <div id="tLaser" style="display:none;position:absolute;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#00e5ff,transparent);box-shadow:0 0 12px #00e5ff;top:50%"></div>
+        </div>
+        <div style="flex:1;min-width:0">
+          <div id="tLevel" class="mono" style="font-size:10px;color:#ffb020;letter-spacing:1px">IDENTIFIED</div>
+          <div id="tName" style="font-size:20px;font-weight:800;color:#eaf6ff;margin-top:2px">피터 파커</div>
+          <div id="tRole" style="font-size:12.5px;color:#7fdfff;margin-top:2px">스파이더맨 · 후계자</div>
+        </div>
+      </div>
+
+      <!-- Full-Width Detailed Briefing Box -->
+      <div id="tMemo" style="background:rgba(0,22,44,0.68);border:1px solid rgba(0,229,255,0.28);border-radius:10px;padding:11px 12px;font-size:12.5px;line-height:1.58;color:#d6f1ff;white-space:pre-wrap;min-height:165px"></div>
+    </div>
+
+    <div class="box" style="margin-bottom:10px">
+      <h3>🎯 타깃 선택 (고르면 바로 락온)</h3>
+      <div class="row" style="gap:6px;margin-bottom:8px">
+        <select id="tSelect" class="inp" style="margin:0;flex:1"></select>
+        <button class="btn pri" id="tLockBtn">🎯 락온</button>
+      </div>
+      <div id="tChips" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+    </div>
+
+    <div class="box">
+      <h3>➕ 새 타깃 등록 / 사진 스캔</h3>
+      <div class="row" style="gap:6px;margin-bottom:6px">
+        <input class="inp" id="tInName" placeholder="이름 (예: 홍길동)" style="margin:0;flex:1">
+        <input class="inp" id="tInRole" placeholder="관계·특징 (예: 같은 반 친구)" style="margin:0;flex:1">
+      </div>
+      <div style="margin-bottom:6px">
+        <textarea class="inp" id="tInMemo" rows="2" placeholder="타깃 설명 (예: 특징, 능력, 좋아하는 것, 특이사항)" style="margin:0;width:100%"></textarea>
+      </div>
+      <div class="row" style="gap:6px">
+        <button class="btn pri" id="tAddBtn" style="flex:1">타깃 등록</button>
+        <label class="btn" style="flex:1;text-align:center;cursor:pointer">
+          📷 사진 올려 스캔
+          <input type="file" id="tPhotoFile" accept="image/*" style="display:none">
+        </label>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2-C. STUDY & ESSAY TAB -->
+<section id="tab-study" class="view">
+  <div class="panelScroll">
+    <div class="box" style="margin-bottom:10px;position:relative;overflow:hidden;border-color:var(--acc);box-shadow:0 0 18px rgba(0,229,255,.18) inset">
+      <div class="mono" style="font-size:10px;letter-spacing:1.4px;color:var(--acc);display:flex;justify-content:space-between;margin-bottom:4px">
+        <span>STARK ACADEMIC CORE // v4.2</span>
+        <span>● ONLINE</span>
+      </div>
+      <h3 style="margin:0 0 6px">📖 J.A.R.V.I.S. 감상문 · 독후감 생성기</h3>
+      <input class="inp" id="stEssayTitle" placeholder="책, 영화, 체험 제목 (예: 스파이더맨, 어린 왕자)">
+      <textarea class="inp" id="stEssayFeel" rows="2" placeholder="내 생각·느낀 점 1~2줄 (비워둬도 자동으로 써줘요)"></textarea>
+      <div class="row" style="gap:6px;margin-bottom:6px">
+        <select id="stEssayLen" class="inp" style="margin:0;flex:1">
+          <option value="short">짧게 (3문단)</option>
+          <option value="medium" selected>보통 (서론·본론·결론)</option>
+          <option value="long">길게 (풍부한 분량)</option>
+        </select>
+        <button class="btn pri" id="stEssayBtn" style="flex:1">⚡ 분석 · 작성</button>
+      </div>
+      <a id="stAskIbiBtn" href="prompt:프라이데이 감상문 주제랑 느낌 보낼 테니 구글링해서 자연스럽게 감상문 써줘!" class="dlLink" style="display:block;text-align:center;margin-top:6px">✨ 이비한테 더 자연스럽게 써달라고 하기</a>
+    </div>
+
+    <div class="box" style="margin-bottom:10px;border-color:var(--acc);box-shadow:0 0 16px rgba(0,229,255,.12) inset">
+      <div class="mono" style="font-size:10px;letter-spacing:1.2px;color:var(--acc);margin-bottom:4px">PROBLEM SCANNER // SOLVER</div>
+      <h3 style="margin:0 0 6px">🧠 문제 · 개념 스캔 &amp; 정답 찾기</h3>
+      <div class="row" style="gap:6px;margin-bottom:8px">
+        <input class="inp" id="stQInp" placeholder="문제나 개념 입력 (예: 25*14+8, 피타고라스 정리)" style="margin:0;flex:1">
+        <button class="btn pri" id="stQBtn">정답 스캔</button>
+      </div>
+      <label class="btn" style="display:block;text-align:center;cursor:pointer;border-color:var(--acc);color:var(--acc)">
+        📷 문제 사진 바로 찍기 (찍을 때마다 추가됨)
+        <input type="file" id="stPhoto" accept="image/*" capture="environment" style="display:none">
+      </label>
+      <div id="stPhotoPreview" style="display:none;margin-top:8px">
+        <div id="stPhotoCount" class="small mono" style="color:var(--acc);margin-bottom:6px">모은 문제 사진: 0장</div>
+        <div id="stPhotoGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"></div>
+        <div class="row" style="gap:6px;margin-top:8px">
+          <button id="stPhotoClear" class="btn" style="flex:0 0 auto">전체 비우기</button>
+          <a href="prompt:방금 모은 문제 사진들 채팅창으로 보내서 같이 풀고 싶어요!" class="dlLink" style="flex:1;text-align:center;margin:0">💬 모은 사진 이비한테 보내 풀기</a>
+        </div>
+      </div>
+    </div>
+
+    <div id="stOut" class="box" style="display:none;border:1px solid var(--acc);box-shadow:0 0 22px rgba(0,229,255,.22) inset">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;border-bottom:1px solid var(--line);padding-bottom:4px">
+        <span class="mono" style="font-size:11px;color:var(--acc);font-weight:700;letter-spacing:.8px" id="stOutTitle">STARK DATA LOG</span>
+        <span class="small" style="font-size:10px;color:var(--acc)">길게 눌러 복사 가능</span>
+      </div>
+      <div id="stOutBody" style="font-size:12.5px;line-height:1.65;white-space:pre-wrap;color:#e6f6ff;user-select:text;-webkit-user-select:text"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. SEARCH TAB -->
+<section id="tab-search" class="view">
+  <div class="panelScroll">
+    <div class="box">
+      <h3>🌐 실시간 웹 · 뉴스 · 백과 검색</h3>
+      <div class="row">
+        <input class="inp" id="sInput" placeholder="궁금한 것을 입력하세요" style="margin:0">
+        <button class="btn pri" id="sGo">검색</button>
+      </div>
+      <div class="small" style="margin-top:6px">위키백과 + 구글 뉴스 + 웹 검색을 동시에 찾아 요약해 드려요.</div>
+    </div>
+    <div id="sOut"></div>
+  </div>
+</section>
+
+<!-- 3. PPT STUDIO TAB -->
+<section id="tab-ppt" class="view">
+  <div class="panelScroll">
+    <div class="box">
+      <h3>📊 E.D.I.T.H. 자동 PPT 생성기</h3>
+      <input class="inp" id="pTopic" placeholder="발표 주제를 입력하세요 (예: 미래의 인공지능)">
+      <textarea class="inp" id="pNotes" rows="3" placeholder="(선택) 꼭 들어갈 내용이나 요청사항을 적어주세요"></textarea>
+      <button class="btn pri" id="pGo" style="width:100%">PPT 생성 및 파일 링크 받기</button>
+    </div>
+    <div id="pOut"></div>
+  </div>
+</section>
+
+<!-- 4. VISION LAB TAB -->
+<section id="tab-vision" class="view">
+  <div class="panelScroll">
+    <div class="box">
+      <h3>🔬 AI 화질 개선 · 2배 업스케일링</h3>
+      <input type="file" id="vFile" accept="image/*" class="inp">
+      <button class="btn pri" id="vGo" style="width:100%">화질 좋게 만들기 (노이즈 제거 + 선명화 + 2x)</button>
+    </div>
+    <div id="vOut"></div>
+  </div>
+</section>
+
+<!-- 5. CONTACTS, NOTES & SETTINGS TAB -->
+<section id="tab-tech" class="view">
+  <div class="panelScroll">
+    <div class="box">
+      <h3>📞 저장된 연락처 (이름만 말하면 확인 후 전화)</h3>
+      <div class="row" style="margin-bottom:8px">
+        <input class="inp" id="cName" placeholder="이름 (예: 엄마)" style="margin:0;flex:1">
+        <input class="inp" id="cNum" placeholder="번호 (예: 01012345678)" style="margin:0;flex:1.4">
+        <button class="btn pri" id="cAdd">저장</button>
+      </div>
+      <div id="contactList" class="small">저장된 연락처가 없습니다.</div>
+    </div>
+
+    <div class="box">
+      <h3>⚡ 용화동 날씨 상세 & 브리핑</h3>
+      <div id="wxDetail" class="small">날씨 정보를 불러오는 중…</div>
+      <div class="attr" id="wxAttr"></div>
+      <button class="btn pri" id="briefBtn" style="margin-top:10px;width:100%">음성 브리핑 듣기</button>
+    </div>
+
+    <div class="box">
+      <h3>🎙 목소리 & 두뇌 설정</h3>
+      <div class="row" style="margin-bottom:8px">
+        <select id="voicePreset" class="inp" style="margin:0;flex:1">
+          <option value="natural">자연스러운 비서 톤 (추천 · 사람처럼)</option>
+          <option value="jarvis">차분한 저음 톤</option>
+          <option value="fast">고속 브리핑 톤</option>
+        </select>
+        <button class="btn" id="testVoice">테스트</button>
+      </div>
+      <input class="inp" id="apiKeyInp" type="password" placeholder="(선택) OpenAI API 키 입력 시 자유 대화 두뇌 업그레이드">
+      <div class="row">
+        <button class="btn" id="saveKeyBtn" style="flex:1">API 키 저장</button>
+        <a class="btn" href="prompt:프라이데이 미니앱에서 풀기 어려운 질문을 이비에게 직접 물어볼게요" style="text-decoration:none;display:flex;align-items:center">이비에게 직접 묻기</a>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>📝 저장된 메모</h3>
+      <div class="row" style="margin-bottom:8px">
+        <input class="inp" id="noteInp" placeholder="새 메모 입력" style="margin:0;flex:1">
+        <button class="btn pri" id="noteAdd">추가</button>
+      </div>
+      <div id="noteList" class="small">메모가 없습니다.</div>
+    </div>
+  </div>
+</section>
+
+<script>
+const $ = id => document.getElementById(id);
+const USER_NAME = "김지호";
+const initData = window.initialData || {};
+let voiceOn = true, voicePreset = "natural", apiKey = "";
+try{
+  voiceOn = localStorage.getItem("edith_voice") !== "0";
+  voicePreset = localStorage.getItem("edith_preset") || "natural";
+  apiKey = localStorage.getItem("edith_apikey") || "";
+}catch(e){}
+let wxCache = null;
+try{ wxCache = JSON.parse(localStorage.getItem("edith_wx_cache") || "null"); }catch(e){}
+let contactsCache = [];
+try{ contactsCache = initData.contacts || JSON.parse(localStorage.getItem("edith_contacts_cache") || "[]"); }catch(e){}
+let notesCache = [];
+try{ notesCache = initData.notes || JSON.parse(localStorage.getItem("edith_notes_cache") || "[]"); }catch(e){}
+
+let pendingFile = null;
+let timers = [];
+let wakeActive = false;
+let awaitingCallName = false;
+let rec = null;
+let mode = "idle";
+
+/* =====================================================================
+   STATIC CORE — GitHub Pages 처럼 api/ 백엔드가 없는 곳에서도
+   날씨 · 검색 · PPT · 화질개선 · 학습이 브라우저 안에서 직접 동작합니다.
+   ===================================================================== */
+let HAS_API = null;
+async function apiReady(){
+  if(HAS_API !== null) return HAS_API;
+  try{
+    const r = await fetch("api/load", {cache:"no-store"});
+    const ct = String(r.headers.get("content-type") || "").toLowerCase();
+    HAS_API = r.ok && ct.indexOf("json") >= 0;
+  }catch(e){ HAS_API = false; }
+  return HAS_API;
+}
+async function apiJSON(path, opts){
+  if(!(await apiReady())) return null;
+  try{
+    const r = await fetch(path, opts);
+    const ct = String(r.headers.get("content-type") || "").toLowerCase();
+    if(!r.ok || ct.indexOf("json") < 0) return null;
+    return await r.json();
+  }catch(e){ return null; }
+}
+
+/* ---- 날씨: Open-Meteo (충남 아산시 용화동) ---- */
+const WMO_TEXT = {0:"맑음",1:"대체로 맑음",2:"구름 조금",3:"흐림",45:"안개",48:"짙은 안개",51:"약한 이슬비",53:"이슬비",55:"강한 이슬비",56:"어는 이슬비",57:"강한 어는 이슬비",61:"약한 비",63:"비",65:"강한 비",66:"어는 비",67:"강한 어는 비",71:"약한 눈",73:"눈",75:"많은 눈",77:"싸락눈",80:"약한 소나기",81:"소나기",82:"강한 소나기",85:"눈 소나기",86:"강한 눈 소나기",95:"천둥번개",96:"천둥번개·우박",99:"강한 천둥번개"};
+function wmoText(c){ return WMO_TEXT[c] || "맑음"; }
+function r0(v){ return (v === null || v === undefined || isNaN(v)) ? null : Math.round(v); }
+
+async function fetchOpenMeteo(){
+  const url = "https://api.open-meteo.com/v1/forecast?latitude=36.778&longitude=127.002"
+    + "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m"
+    + "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max"
+    + "&forecast_days=3&timezone=Asia%2FSeoul";
+  const r = await fetch(url, {cache:"no-store"});
+  if(!r.ok) throw new Error("open-meteo " + r.status);
+  const j = await r.json();
+  const c = j.current || {}, d = j.daily || {};
+  const hi = d.temperature_2m_max || [], lo = d.temperature_2m_min || [], pr = d.precipitation_probability_max || [];
+  const pc = i => (pr[i] === null || pr[i] === undefined) ? 0 : pr[i];
+  return {
+    ok:true, source:"Open-Meteo · 아산 용화동",
+    location:"충남 아산시 용화동",
+    now:{
+      temp_c:r0(c.temperature_2m), condition:wmoText(c.weather_code),
+      feels_like_c:r0(c.apparent_temperature), humidity:r0(c.relative_humidity_2m),
+      wind_kmh:r0(c.wind_speed_10m)
+    },
+    today:{ high_c:r0(hi[0]), low_c:r0(lo[0]), precipitation_chance:pc(0) },
+    tomorrow:{ high_c:r0(hi[1]), low_c:r0(lo[1]), precipitation_chance:pc(1) },
+    air_quality:{ pm10:null, pm25:null, pm10_grade:"정보없음", pm25_grade:"정보없음", station:"Open-Meteo" }
+  };
+}
+
+/* ---- 검색: 한국어 위키백과 (origin=* CORS 허용) ---- */
+const WIKI_API = "https://ko.wikipedia.org/w/api.php?format=json&origin=*";
+function stripTags(s){ return String(s || "").replace(/<[^>]*>/g,"").replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,"&").replace(/&nbsp;/g," ").replace(/\s+/g," ").trim(); }
+function wikiUrl(t){ return "https://ko.wikipedia.org/wiki/" + encodeURIComponent(String(t).replace(/ /g,"_")); }
+function splitSentences(txt){
+  return String(txt || "").replace(/\s+/g," ").split(/(?<=[.!?。])\s+/).map(s=>s.trim()).filter(s=>s.length > 16);
+}
+function chunkArr(arr, n){ const out = []; for(let i=0;i<arr.length;i+=n) out.push(arr.slice(i, i+n)); return out; }
+
+async function wikiSearch(q){
+  const s = await fetch(WIKI_API + "&action=query&list=search&srsearch=" + encodeURIComponent(q) + "&srlimit=4", {cache:"no-store"});
+  if(!s.ok) throw new Error("wiki " + s.status);
+  const sj = await s.json();
+  const hits = (sj && sj.query && sj.query.search) || [];
+  let wiki = null;
+  if(hits.length){
+    try{
+      const e = await fetch(WIKI_API + "&action=query&prop=extracts&exintro=1&explaintext=1&redirects=1&titles=" + encodeURIComponent(hits[0].title), {cache:"no-store"});
+      const ej = await e.json();
+      const pages = (ej && ej.query && ej.query.pages) || {};
+      const first = Object.keys(pages).map(k=>pages[k]).filter(p=>p && p.extract && p.extract.length > 40)[0];
+      if(first) wiki = { title:first.title, extract:first.extract.slice(0, 1500), url:wikiUrl(first.title) };
+    }catch(e){}
+  }
+  return {
+    ok:true, source:"위키백과",
+    wiki: wiki,
+    results: hits.map(h=>({ title:h.title, url:wikiUrl(h.title), source:"위키백과", snippet:stripTags(h.snippet).slice(0,170) }))
+  };
+}
+
+/* ---- PPT: PptxGenJS(CDN) → 실패 시 HTML 슬라이드 파일 ---- */
+let pptxCdn = null;
+function loadPptxCDN(){
+  if(window.PptxGenJS) return Promise.resolve(window.PptxGenJS);
+  if(pptxCdn) return pptxCdn;
+  pptxCdn = new Promise((res, rej)=>{
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js";
+    s.async = true;
+    const fail = (msg)=>{ clearTimeout(timer); pptxCdn = null; rej(new Error(msg)); };
+    const timer = setTimeout(()=>fail("PPT 엔진 로드 시간 초과"), 15000);
+    s.onload = ()=>{ clearTimeout(timer); if(window.PptxGenJS) res(window.PptxGenJS); else fail("PPT 엔진을 불러오지 못했어요"); };
+    s.onerror = ()=>fail("PPT 엔진 CDN 연결 실패");
+    document.head.appendChild(s);
+  });
+  return pptxCdn;
+}
+
+const DECK_TITLES = ["02 배경 · 왜 중요한가", "03 주요 특징과 원리", "04 실생활 · 산업 활용", "05 시사점과 전망"];
+const DECK_DEFAULTS = [
+  ["이 주제가 등장하게 된 배경을 정리합니다", "과거와 달라진 점을 비교해 설명합니다", "왜 지금 중요한지 근거를 제시합니다"],
+  ["핵심 원리와 동작 방식을 설명합니다", "가장 중요한 특징 3가지를 짚습니다", "장점과 한계를 함께 정리합니다"],
+  ["생활 속에서 쓰이는 사례를 소개합니다", "산업 현장의 활용 예를 설명합니다", "앞으로의 가능성을 제시합니다"],
+  ["발표 내용을 한 문장으로 요약합니다", "우리에게 주는 의미를 정리합니다", "다음에 더 알아볼 주제를 제안합니다"]
+];
+
+async function buildDeckData(topic, notes){
+  let wiki = null;
+  try{
+    const w = await wikiSearch(topic);
+    wiki = w.wiki;
+    if(!wiki && w.results && w.results.length) wiki = { title:w.results[0].title, extract:w.results[0].snippet, url:w.results[0].url };
+  }catch(e){}
+  const sents = splitSentences(wiki ? wiki.extract : "");
+  const slides = [];
+  slides.push({
+    type:"cover", title: topic,
+    bullets: [ notes ? "요청사항: " + notes.replace(/\s+/g," ").slice(0,90) : "프라이데이가 자료를 찾아 자동으로 정리한 발표 자료",
+               "핵심 개념 · 배경 · 특징 · 활용 · 마무리" ]
+  });
+  slides.push({ title:"목차", bullets:["01  개념과 정의","02  배경과 맥락","03  주요 특징과 원리","04  실생활 · 산업 활용","05  시사점과 마무리"] });
+  const first = sents.slice(0, 3);
+  slides.push({
+    title:"01 개념과 정의",
+    bullets: first.length ? first.map(s=>s.slice(0,110)) : ["주제의 핵심 정의를 한 문장으로 정리합니다","무엇을 다루는지 먼저 분명히 합니다","발표 전체의 기준이 되는 개념입니다"],
+    note: wiki ? wiki.url : ""
+  });
+  const groups = chunkArr(sents.slice(3), 3);
+  DECK_TITLES.forEach((t, i)=>{
+    const g = (groups[i] || []).map(s=>s.slice(0,110));
+    slides.push({ title:t, bullets: g.length ? g : DECK_DEFAULTS[i] });
+  });
+  const tail = ["핵심 내용을 세 가지로 요약해 정리합니다","듣는 사람이 기억할 한 문장을 남깁니다","질문을 받고 마무리합니다"];
+  if(notes) tail.unshift("요청 반영: " + notes.replace(/\s+/g," ").slice(0,80));
+  slides.push({ title:"마무리 · 참고자료", bullets: tail.slice(0,3), note: wiki ? "출처: 위키백과 · " + wiki.url : "출처: 위키백과 (ko.wikipedia.org)" });
+  return { slides, wiki };
+}
+
+function escapeHtml(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function buildHtmlDeck(topic, deck){
+  const slides = deck.slides.map((s, i)=>{
+    const cover = s.type === "cover";
+    return `<section class="${cover?"cover":""}">
+      <div class="bar"></div>
+      ${cover ? `<div class="tag">F.R.I.D.A.Y. // PRESENTATION</div>` : `<div class="num">${String(i).padStart(2,"0")}</div>`}
+      <h1>${escapeHtml(s.title)}</h1>
+      <ul>${(s.bullets||[]).map(b=>`<li>${escapeHtml(b)}</li>`).join("")}</ul>
+      ${s.note ? `<div class="note">${escapeHtml(s.note)}</div>` : ""}
+    </section>`;
+  }).join("\n");
+  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${escapeHtml(topic)} · 프라이데이 슬라이드</title><style>
+body{margin:0;background:#02070f;color:#e6f8ff;font-family:"Pretendard",system-ui,sans-serif}
+section{position:relative;max-width:880px;margin:18px auto;padding:34px 30px 42px;border:1px solid #155475;border-radius:14px;background:radial-gradient(circle at 15% 0%,rgba(0,229,255,.14),rgba(6,22,38,.96));min-height:280px}
+section.cover{background:radial-gradient(circle at 50% 30%,rgba(0,229,255,.25),rgba(2,7,15,.98));min-height:380px}
+.bar{position:absolute;left:0;top:0;width:100%;height:4px;background:linear-gradient(90deg,#00e5ff,#9af6ff)}
+.tag{font-size:11px;letter-spacing:3px;color:#00e5ff;font-weight:700}
+h1{font-size:clamp(22px,4vw,38px);margin:10px 0 18px;line-height:1.25}
+ul{margin:0;padding-left:20px}li{margin:9px 0;font-size:clamp(13px,2.4vw,16px);line-height:1.6;color:#d6f1ff}
+.note{margin-top:22px;font-size:11px;color:#77b7d1;word-break:break-all}
+.num{font-size:11px;color:#ffb020;letter-spacing:2px}
+@media print{section{break-after:page;border:0;margin:0}}
+</style></head><body>${slides}</body></html>`;
+}
+
+async function generatePptClient(topic, notes){
+  const deck = await buildDeckData(topic, notes);
+  const safe = topic.replace(/[\\/:*?"<>|\s]+/g,"_").slice(0,28) || "friday";
+  try{
+    const PptxGenJS = await loadPptxCDN();
+    const pptx = new PptxGenJS();
+    pptx.layout = "LAYOUT_16x9";
+    const NAVY="061626", DARK="02070F", CYAN="00E5FF", ICE="9AF6FF", FG="E6F8FF", MUT="77B7D1";
+    deck.slides.forEach((s, i)=>{
+      const slide = pptx.addSlide();
+      slide.background = { color: s.type === "cover" ? DARK : NAVY };
+      slide.addShape(pptx.ShapeType.rect, { x:0, y:0, w:10, h:0.09, fill:{color:CYAN} });
+      if(s.type === "cover"){
+        slide.addText("F.R.I.D.A.Y. // PRESENTATION", { x:0.6, y:1.0, w:8.8, h:0.3, fontSize:11, color:CYAN, bold:true, charSpacing:3 });
+        slide.addText(s.title, { x:0.6, y:1.45, w:8.8, h:1.5, fontSize:38, bold:true, color:"FFFFFF" });
+        slide.addText((s.bullets||[]).join("\n"), { x:0.6, y:3.1, w:8.8, h:1.3, fontSize:14, color:ICE, lineSpacing:26 });
+        slide.addText(new Date().toLocaleDateString("ko-KR"), { x:0.6, y:4.8, w:8.8, h:0.4, fontSize:12, color:MUT });
+      }else{
+        slide.addText(s.title, { x:0.55, y:0.4, w:8.9, h:0.75, fontSize:26, bold:true, color:"FFFFFF" });
+        slide.addShape(pptx.ShapeType.rect, { x:0.57, y:1.2, w:1.1, h:0.055, fill:{color:CYAN} });
+        slide.addText((s.bullets||[]).map(b=>({ text:b, options:{ bullet:{ code:"25CF" }, fontSize:16, color:FG, breakLine:true, paraSpaceAfter:12 } })),
+          { x:0.6, y:1.5, w:8.8, h:3.4, valign:"top", lineSpacing:26 });
+        if(s.note) slide.addText(s.note, { x:0.6, y:4.85, w:8.8, h:0.4, fontSize:10, color:MUT });
+        slide.addText(i + " / " + (deck.slides.length - 1), { x:8.5, y:5.08, w:1.1, h:0.3, fontSize:10, color:MUT, align:"right" });
+      }
+    });
+    let blob;
+    try{ blob = await pptx.write({ outputType:"blob" }); }catch(e){ blob = await pptx.write("blob"); }
+    return { ok:true, filename:"프라이데이_PPT_" + safe + ".pptx", slides:deck.slides.length, download_url:URL.createObjectURL(blob), client:true };
+  }catch(e){
+    const html = buildHtmlDeck(topic, deck);
+    const blob = new Blob([html], {type:"text/html;charset=utf-8"});
+    return { ok:true, filename:"프라이데이_슬라이드_" + safe + ".html", slides:deck.slides.length, download_url:URL.createObjectURL(blob), client:true, html_deck:true, why:e.message };
+  }
+}
+
+/* ---- 화질 개선: Canvas 2배 업스케일 + 샤프닝 ---- */
+function sharpenCanvas(ctx, w, h){
+  if(w * h > 4200000) return;
+  const src = ctx.getImageData(0, 0, w, h);
+  const s = src.data, out = ctx.createImageData(w, h), o = out.data;
+  const k = [0,-1,0,-1,5,-1,0,-1,0];
+  for(let y=0;y<h;y++){
+    for(let x=0;x<w;x++){
+      const i = (y*w + x) * 4;
+      for(let ch=0;ch<3;ch++){
+        let v = 0;
+        for(let ky=-1;ky<=1;ky++){
+          const yy = y+ky < 0 ? 0 : (y+ky > h-1 ? h-1 : y+ky);
+          for(let kx=-1;kx<=1;kx++){
+            const xx = x+kx < 0 ? 0 : (x+kx > w-1 ? w-1 : x+kx);
+            v += s[((yy*w + xx) * 4) + ch] * k[(ky+1)*3 + (kx+1)];
+          }
+        }
+        o[i+ch] = v < 0 ? 0 : (v > 255 ? 255 : v);
+      }
+      o[i+3] = s[i+3];
+    }
+  }
+  ctx.putImageData(out, 0, 0);
+}
+function upscaleClient(file){
+  return new Promise((res, rej)=>{
+    const img = new Image();
+    const srcUrl = URL.createObjectURL(file);
+    img.onload = ()=>{
+      try{
+        const ow = img.naturalWidth, oh = img.naturalHeight;
+        const sc = Math.min(2, 2400 / Math.max(ow, oh));
+        const nw = Math.max(1, Math.round(ow * sc)), nh = Math.max(1, Math.round(oh * sc));
+        const c = document.createElement("canvas"); c.width = nw; c.height = nh;
+        const ctx = c.getContext("2d");
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+        try{ ctx.filter = "contrast(1.06) saturate(1.05)"; }catch(e){}
+        ctx.drawImage(img, 0, 0, nw, nh);
+        try{ ctx.filter = "none"; }catch(e){}
+        try{ sharpenCanvas(ctx, nw, nh); }catch(e){}
+        c.toBlob(b=>{
+          URL.revokeObjectURL(srcUrl);
+          if(!b){ rej(new Error("이미지를 저장할 수 없어요")); return; }
+          res({ ok:true, client:true, orig_size:ow + "×" + oh, new_size:nw + "×" + nh, download_url:URL.createObjectURL(b), filename:"friday_enhanced.jpg" });
+        }, "image/jpeg", 0.94);
+      }catch(e){ URL.revokeObjectURL(srcUrl); rej(e); }
+    };
+    img.onerror = ()=>{ URL.revokeObjectURL(srcUrl); rej(new Error("사진을 읽을 수 없어요")); };
+    img.src = srcUrl;
+  });
+}
+
+/* ---- 학습: 위키백과 요약 기반 감상문 · 개념 풀이 ---- */
+async function essayLocal(title, feel, length){
+  let wiki = null;
+  try{
+    const w = await wikiSearch(title);
+    wiki = w.wiki;
+    if(!wiki && w.results && w.results.length) wiki = { title:w.results[0].title, extract:w.results[0].snippet, url:w.results[0].url };
+  }catch(e){}
+  const sents = splitSentences(wiki ? wiki.extract : "").slice(0, 6);
+  const fact = sents.slice(0, 2).join(" ");
+  const more = sents.slice(2, 4).join(" ");
+  const who = wiki ? wiki.title : title;
+  const mine = feel && feel.trim() ? feel.trim() : "작품이 던지는 질문을 곰곰이 되새겨 보게 되었다";
+  const p = [];
+  p.push(`[제목] '${title}' 감상문`);
+  p.push("");
+  p.push(`'${who}'을(를) 접하게 된 것은 단순한 호기심에서였다. 처음에는 제목과 분위기만으로도 왠지 다른 세계로 들어가는 기분이 들었고, 그 기대는 끝까지 이어졌다.`);
+  if(fact) p.push(`작품은 ${fact.replace(/[\s]+$/,"")}라는 점에서 출발한다. 이 설정이 작품 전체의 분위기를 만들어 주었고, 나는 자연스럽게 이야기 속으로 빠져들 수 있었다.`);
+  p.push(`특히 ${mine}는 점이 가장 오래 기억에 남았다. 그 장면을 보고 나서 나는 같은 상황이라면 어떻게 했을지 한참을 생각했다.`);
+  if(length !== "short" && more) p.push(`이어지는 대목에서도 ${more.replace(/[\s]+$/,"")}는 흐름이 이어져, 앞에서 느낀 감정이 더 깊어졌다. 인물이 선택하는 순간마다 작품이 전하고자 하는 바가 분명하게 드러났다.`);
+  if(length !== "short") p.push(`나와 겹쳐 보이는 부분도 있었다. 평소에는 지나쳤을 장면들이 이번에는 다르게 다가왔고, 그만큼 작품을 보는 눈이 조금은 넓어진 것 같다.`);
+  p.push(`결국 이 작품이 남긴 것은 거창한 결론이 아니라 작은 질문이었다. ${mine}. 그 질문을 붙잡고 살아가는 것이 이 작품을 제대로 읽는 방법이 아닐까 싶다.`);
+  if(length === "long") p.push(`앞으로 비슷한 작품을 만나게 된다면 이번에 느낀 기준으로 다시 읽어 보고 싶다. 한 번 보고 끝내는 것이 아니라, 시간이 지나 다시 만났을 때 달라지는 감상도 기록해 두고 싶다.`);
+  p.push("");
+  p.push("※ 위키백과 요약을 바탕으로 만든 초안이에요. 아래 '이비한테 더 자연스럽게 써달라고 하기'를 누르면 문장을 다듬은 최종본을 받을 수 있어요.");
+  return { ok:true, text:p.join("\n") };
+}
+
+async function studyLocal(mode, title){
+  if(mode === "qa"){
+    let d = null;
+    try{ d = await wikiSearch(title); }catch(e){}
+    if(d && d.wiki){
+      const rel = (d.results || []).filter(r=>r.title !== d.wiki.title).slice(0, 3)
+        .map(r=>"• " + r.title + " — " + r.snippet).join("\n");
+      const text = `[개념] ${d.wiki.title}\n\n📘 위키백과 요약\n${d.wiki.extract}\n\n🔗 더 알아보기\n${rel || "• " + d.wiki.url}\n\n※ 계산 문제는 그대로 입력하면 바로 풀어 드려요. 서술형·증명 문제는 '이비에게 직접 묻기'로 물어보시면 더 정확해요.`;
+      return { ok:true, text };
+    }
+    return { ok:true, text:`'${title}'에 대한 자료를 위키백과에서 찾지 못했어요.\n\n• 핵심 단어만 남겨 다시 검색해 보세요 (예: ${title.split(/\s+/).slice(0,2).join(" ")} )\n• 계산식이라면 '25*14+8'처럼 입력하면 바로 계산해 드려요.\n• [검색] 탭에서 관련 결과를 직접 확인할 수도 있어요.` };
+  }
+  return await essayLocal(title, "", "medium");
+}
+
+/* ---- Online / Offline Telemetry ---- */
+function updateNet(){
+  const on = navigator.onLine;
+  $("netDot").className = on ? "dot" : "dot off";
+  $("netLabel").textContent = on ? "ONLINE · 김지호님 전용 비서" : "OFFLINE · 오프라인 로컬 모드";
+}
+updateNet();
+window.addEventListener("online", updateNet);
+window.addEventListener("offline", updateNet);
+
+/* ---- Sound Effects ---- */
+function beep(freq=880, dur=0.09, type="sine"){
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    const ctx = new AC();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + dur);
+    setTimeout(()=>ctx.close(), (dur+0.1)*1000);
+  }catch(e){}
+}
+function wakeChime(){ beep(660,0.08); setTimeout(()=>beep(990,0.12),90); }
+function doneChime(){ beep(880,0.07); setTimeout(()=>beep(1174,0.12),80); }
+function sosChime(){ beep(980,0.12,"square"); setTimeout(()=>beep(740,0.14,"square"),140); setTimeout(()=>beep(980,0.14,"square"),300); }
+
+/* ---- Clock ---- */
+function tick(){
+  const d = new Date();
+  $("clk").innerHTML = d.toLocaleTimeString("en-GB") + "<small>" + d.toLocaleDateString("ko-KR") + "</small>";
+}
+tick(); setInterval(tick, 1000);
+
+/* ---- Mode & Log ---- */
+function setMode(m, label){
+  mode = m;
+  const orb = $("orb");
+  orb.className = m === "idle" ? (wakeActive ? "wake" : "") : m;
+  const labels = {
+    idle: wakeActive ? 'STANDBY · "프라이데이" 대기 중' : (navigator.onLine ? "STANDBY · ONLINE" : "STANDBY · OFFLINE"),
+    listening: "LISTENING · 듣고 있어요…",
+    thinking: "THINKING · 생각 중…",
+    speaking: "SPEAKING · 말하는 중…"
+  };
+  $("state").textContent = label || labels[m] || "ONLINE";
+}
+
+function addMsg(cls, text, extraBuilder){
+  const div = document.createElement("div");
+  div.className = "m " + cls;
+  div.textContent = text;
+  if(extraBuilder) extraBuilder(div);
+  const log = $("log");
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+  return div;
+}
+
+/* ---- Natural Voice TTS ---- */
+function speak(text){
+  return new Promise(res=>{
+    if(!voiceOn || !window.speechSynthesis){ res(); return; }
+    try{
+      speechSynthesis.cancel();
+      const clean = String(text).replace(/[*#`_~🚨📞🔗📥⏰]/g,"").slice(0, 260);
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = "ko-KR";
+      const voices = speechSynthesis.getVoices().filter(v=>v.lang && v.lang.toLowerCase().startsWith("ko"));
+      const fem = voices.find(x=>/SunHi|선히|Yuna|유나|Heami|혜미|Female|여/i.test(x.name)) || voices.find(x=>!/InJoon|인준|Male|남/i.test(x.name)) || voices[0];
+      const male = voices.find(x=>/InJoon|인준|Male|남/i.test(x.name)) || voices[0];
+      if(voicePreset === "natural"){ if(fem) u.voice = fem; u.pitch = 1.04; u.rate = 1.03; }
+      else if(voicePreset === "jarvis"){ if(male) u.voice = male; u.pitch = 0.84; u.rate = 1.02; }
+      else { if(fem) u.voice = fem; u.pitch = 0.98; u.rate = 1.22; }
+      let done = false;
+      const fin = ()=>{ if(!done){ done=true; if(mode==="speaking") setMode("idle"); res(); } };
+      u.onend = fin; u.onerror = fin;
+      setMode("speaking");
+      speechSynthesis.speak(u);
+      setTimeout(fin, Math.max(4000, clean.length * 220));
+    }catch(e){ res(); }
+  });
+}
+
+/* ---- Tabs ---- */
+document.querySelectorAll("nav button").forEach(btn=>{
+  btn.onclick = ()=>{
+    document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+    btn.classList.add("active");
+    $("tab-" + btn.dataset.tab).classList.add("active");
+  };
+});
+
+/* ---- Weather (with Offline Cache) ---- */
+function renderWeather(d, fromCache=false){
+  if(!d) return;
+  $("wxTemp").textContent = (d.now.temp_c ?? "--") + "°C";
+  $("wxDesc").textContent = `${d.location} · ${d.now.condition}` + (fromCache ? " (저장됨)" : ` (체감 ${d.now.feels_like_c ?? "--"}°C)`);
+  const aq = d.air_quality || {};
+  $("wxAq").textContent = `미세 ${aq.pm10_grade || "--"} · 초미세 ${aq.pm25_grade || "--"}`;
+
+  const td = d.today || {};
+  const tm = d.tomorrow || {};
+  $("wxDetail").innerHTML = "";
+  const lines = [
+    `📍 위치: ${d.location}`,
+    `🌡 현재: ${d.now.temp_c ?? "--"}°C (${d.now.condition || "--"}) · 체감 ${d.now.feels_like_c ?? "--"}°C · 습도 ${d.now.humidity ?? "--"}% · 바람 ${d.now.wind_kmh ?? "--"}km/h`,
+    `📅 오늘: 최고 ${td.high_c ?? "--"}°C / 최저 ${td.low_c ?? "--"}°C · 강수확률 ${td.precipitation_chance ?? "--"}%`,
+    `📆 내일: 최고 ${tm.high_c ?? "--"}°C / 최저 ${tm.low_c ?? "--"}°C · 강수확률 ${tm.precipitation_chance ?? "--"}%`,
+    `😷 대기질(${aq.station || "인근"}): 미세먼지 ${aq.pm10 ?? "--"}㎍/㎥(${aq.pm10_grade || "--"}), 초미세 ${aq.pm25 ?? "--"}㎍/㎥(${aq.pm25_grade || "--"})`
+  ];
+  lines.forEach(l=>{ const p=document.createElement("div"); p.textContent=l; $("wxDetail").appendChild(p); });
+  $("wxAttr").textContent = "데이터 출처: " + (d.source || "Apple Weather & AirKorea(한국환경공단)");
+}
+
+async function loadWeather(force=false){
+  if(wxCache) renderWeather(wxCache, true);
+  if(!navigator.onLine) return;
+  let d = await apiJSON("api/weather" + (force ? "?force=1" : ""));
+  if(!d || !d.ok){
+    try{ d = await fetchOpenMeteo(); }catch(e){ d = null; }
+  }
+  if(!d || !d.ok) return;
+  wxCache = d;
+  try{ localStorage.setItem("edith_wx_cache", JSON.stringify(d)); }catch(e){}
+  renderWeather(d, false);
+}
+$("wxRef").onclick = ()=>loadWeather(true);
+loadWeather();
+
+/* ---- Contacts & Notes (Offline + Backend Sync) ---- */
+function renderContacts(list){
+  contactsCache = list || [];
+  localStorage.setItem("edith_contacts_cache", JSON.stringify(contactsCache));
+  const el = $("contactList");
+  el.innerHTML = "";
+  if(!contactsCache.length){ el.textContent = "저장된 연락처가 없습니다. 위에서 이름과 번호를 추가해 보세요!"; return; }
+  contactsCache.forEach(c=>{
+    const row = document.createElement("div"); row.className = "noteItem";
+    const span = document.createElement("span"); span.textContent = `👤 ${c.name} (${c.number})`;
+    const right = document.createElement("div"); right.className = "row";
+    const callBtn = document.createElement("button"); callBtn.className = "btn call"; callBtn.style.minHeight="28px"; callBtn.textContent = "전화";
+    callBtn.onclick = ()=>{
+      document.querySelector('nav button[data-tab="core"]').click();
+      askCallConfirm(c);
+    };
+    const delBtn = document.createElement("button"); delBtn.className = "btn"; delBtn.style.minHeight="28px"; delBtn.textContent = "삭제";
+    delBtn.onclick = async ()=>{
+      contactsCache = contactsCache.filter(x=>x.name !== c.name);
+      renderContacts(contactsCache);
+      if(navigator.onLine) await apiJSON("api/contacts/" + encodeURIComponent(c.name), {method:"DELETE"});
+    };
+    right.append(callBtn, delBtn);
+    row.append(span, right);
+    el.appendChild(row);
+  });
+}
+
+function renderNotes(list){
+  notesCache = list || [];
+  localStorage.setItem("edith_notes_cache", JSON.stringify(notesCache));
+  const el = $("noteList");
+  el.innerHTML = "";
+  if(!notesCache.length){ el.textContent = "메모가 없습니다."; return; }
+  notesCache.forEach(n=>{
+    const row = document.createElement("div"); row.className = "noteItem";
+    const span = document.createElement("span"); span.textContent = "• " + n.text;
+    const del = document.createElement("button"); del.className = "btn"; del.style.minHeight="28px"; del.textContent = "삭제";
+    del.onclick = async ()=>{
+      notesCache = notesCache.filter(x=>x.id !== n.id);
+      renderNotes(notesCache);
+      if(navigator.onLine) await apiJSON("api/notes/" + n.id, {method:"DELETE"});
+    };
+    row.append(span, del); el.appendChild(row);
+  });
+}
+
+async function refreshLoad(){
+  if(!navigator.onLine) return;
+  const d = await apiJSON("api/load");
+  if(!d) return;
+  if(d.notes) renderNotes(d.notes);
+  if(d.contacts) renderContacts(d.contacts);
+}
+renderNotes(notesCache);
+renderContacts(contactsCache);
+
+$("cAdd").onclick = async ()=>{
+  const name = $("cName").value.trim();
+  const num = $("cNum").value.replace(/[^0-9+]/g,"");
+  if(!name || !num) return;
+  $("cName").value = ""; $("cNum").value = "";
+  const updated = contactsCache.filter(x=>x.name !== name);
+  updated.unshift({name, number:num});
+  renderContacts(updated);
+  if(navigator.onLine){
+    await apiJSON("api/contacts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,number:num})});
+  }
+};
+
+$("noteAdd").onclick = async ()=>{
+  const t = $("noteInp").value.trim();
+  if(!t) return;
+  $("noteInp").value = "";
+  notesCache.unshift({id:Date.now(), text:t});
+  renderNotes(notesCache);
+  if(navigator.onLine){
+    await apiJSON("api/notes",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:t})});
+    refreshLoad();
+  }
+};
+
+/* ---- Call Protocol (Ask Confirmation First!) ---- */
+function findContactByText(text){
+  const clean = text.replace(/\s+/g,"");
+  return contactsCache.find(c => clean.includes(c.name.replace(/\s+/g,"")));
+}
+
+function askCallConfirm(contact){
+  const msg = `${USER_NAME}님, 저장된 '${contact.name}' (${contact.number})님께 전화 걸까요?`;
+  addMsg("a", msg, div=>{
+    const a = document.createElement("a");
+    a.className = "callLink";
+    a.href = "tel:" + contact.number;
+    a.target = "_top";
+    a.textContent = `📞 ${contact.name}님께 전화 걸기`;
+    const c = document.createElement("button");
+    c.className = "callLink cancel";
+    c.textContent = "취소";
+    c.onclick = ()=>{ addMsg("sys", "전화 연결을 취소했어요."); };
+    div.append(a, c);
+  });
+  speak(msg);
+}
+
+/* ---- Emergency 112 Protocol ---- */
+function triggerEmergency(){
+  document.body.classList.add("emergency");
+  sosChime();
+  const msg = "🚨 비상사태 감지! 바로 112 긴급 신고 화면을 엽니다. 안전 확보부터 하세요!";
+  addMsg("a", msg, div=>{
+    const a = document.createElement("a");
+    a.className = "callLink sos";
+    a.href = "tel:112";
+    a.target = "_top";
+    a.textContent = "🚨 112 바로 신고하기";
+    const off = document.createElement("button");
+    off.className = "callLink cancel";
+    off.textContent = "비상 해제";
+    off.onclick = ()=>{ document.body.classList.remove("emergency"); addMsg("sys","비상 모드를 해제했어요."); };
+    div.append(a, off);
+    try{ a.click(); }catch(e){}
+  });
+  speak("비상사태입니다! 112 신고 연결을 실행합니다.");
+}
+$("sosBtn").onclick = triggerEmergency;
+
+/* ---- Natural Small Talk Engine (Human-like, Warm & Witty!) ---- */
+function pickOne(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function smallTalk(q){
+  if(/^(안녕|하이|헬로|반가워|좋은\s*아침|좋은\s*저녁)/.test(q)){
+    return pickOne([
+      `오 ${USER_NAME}님! 오셨어요? 오늘 하루 어땠어요?`,
+      `안녕하세요 지호님 ㅎㅎ 뭐 재밌는 거라도 생겼어요?`,
+      `어서 오세요! 오늘은 뭐부터 같이 해볼까요? 👀`
+    ]);
+  }
+  if(/(뭐\s*해|뭐하고|심심|놀아)/.test(q)){
+    return pickOne([
+      `지호님 부를까 봐 눈 동그랗게 뜨고 기다리고 있었죠 ㅎㅎ 심심하면 수다 떨어요!`,
+      `딱히 바쁜 건 없고 지호님 톡 기다리는 중이었어요! 오늘 뭐 재밌는 일 없었어요?`
+    ]);
+  }
+  if(/(힘들|피곤|우울|지쳐|짜증|스트레스)/.test(q)){
+    return pickOne([
+      `에고 오늘 많이 고단하셨나 봐요... 잠깐 숨 돌리고 쉬어요. 무슨 일 있었는지 얘기해 줄래요?`,
+      `아이고 지호님 ㅠ 오늘 무슨 일 때문에 그렇게 힘들어요? 저한테 다 털어놔도 돼요.`
+    ]);
+  }
+  if(/(고마워|감사|최고|잘했|멋지|굿)/.test(q)){
+    return pickOne([
+      `ㅎㅎ 별거 아니에요! 필요할 때 언제든 또 시켜 주세요 🙌`,
+      `크으 칭찬받으니까 기분 완전 좋네요! 다음엔 더 잘해볼게요 😎`
+    ]);
+  }
+  if(/(잘\s*자|굿나잇|자러\s*갈래)/.test(q)){
+    return pickOne([
+      `오늘 진짜 고생 많았어요 지호님! 푹 주무시고 내일 봐요 🌙`,
+      `잘 자요! 내일 아침에 또 깨워드릴게요 ㅎㅎ`
+    ]);
+  }
+  if(/(농담|웃긴|재밌는)/.test(q)){
+    return pickOne([
+      "금요일 다음은 토요일인데, 저는 365일 일하는 프라이데이예요 ㅎㅎ",
+      "컴퓨터가 감기에 걸리면 바이러스에 걸린대요! 비 오는 날 지호님도 감기 조심해요 ㅋㅋ"
+    ]);
+  }
+  if(/(너\s*누구|이름이\s*뭐|자기소개)/.test(q)){
+    return `저는 지호님이 직접 만들고 계신 프라이데이예요! 검색, 날씨, PPT, 사진 보정까지 옆에서 다 챙겨드리고 있죠 ㅎㅎ`;
+  }
+  if(/(기분\s*어때|잘\s*지내)/.test(q)){
+    return `지호님이 말 걸어줘서 기분 최고예요! 지호님은 오늘 컨디션 어때요?`;
+  }
+  if(/(사랑해|좋아해)/.test(q)){
+    return `저도 지호님 진짜 응원해요! 언제든 든든하게 옆에 있을게요 🙌`;
+  }
+  return null;
+}
+
+/* ---- Safe Math ---- */
+function safeCalc(expr){
+  const clean = expr.replace(/[^0-9+\-*/().%\s]/g,"").trim();
+  if(!clean || !/[0-9]/.test(clean) || !/[+\-*/%]/.test(clean)) return null;
+  try{
+    const tokens = clean.match(/\d+(\.\d+)?|[+\-*/()%]/g);
+    if(!tokens) return null;
+    const ops = [], vals = [];
+    const prec = {"+":1,"-":1,"*":2,"/":2,"%":2};
+    const apply = ()=>{
+      const op = ops.pop(), b = vals.pop(), a = vals.pop();
+      if(a===undefined || b===undefined) throw new Error();
+      if(op==="+") vals.push(a+b);
+      else if(op==="-") vals.push(a-b);
+      else if(op==="*") vals.push(a*b);
+      else if(op==="/"){ if(b===0) throw new Error(); vals.push(a/b); }
+      else if(op==="%") vals.push(a%b);
+    };
+    for(const tk of tokens){
+      if(!isNaN(tk)) vals.push(parseFloat(tk));
+      else if(tk==="(") ops.push(tk);
+      else if(tk===")"){ while(ops.length && ops[ops.length-1]!=="(") apply(); ops.pop(); }
+      else{ while(ops.length && ops[ops.length-1]!=="(" && prec[ops[ops.length-1]]>=prec[tk]) apply(); ops.push(tk); }
+    }
+    while(ops.length) apply();
+    if(vals.length!==1 || !isFinite(vals[0])) return null;
+    return Math.round(vals[0]*100000)/100000;
+  }catch(e){ return null; }
+}
+
+/* ---- Search, PPT, Vision ---- */
+async function runSearch(q){
+  const d = await apiJSON("api/search?q=" + encodeURIComponent(q));
+  if(d && d.ok && ((d.wiki && d.wiki.extract) || (d.results && d.results.length))) return d;
+  try{ return await wikiSearch(q); }catch(e){}
+  return { ok:true, wiki:null, results:[] };
+}
+$("sGo").onclick = async ()=>{
+  const q = $("sInput").value.trim();
+  if(!q) return;
+  if(!navigator.onLine){ $("sOut").innerHTML = '<div class="box small">오프라인 상태라 웹 검색을 할 수 없어요. 와이파이나 데이터를 연결해 주세요!</div>'; return; }
+  $("sOut").innerHTML = '<div class="box small">열심히 찾아보는 중이에요…</div>';
+  const d = await runSearch(q);
+  const out = $("sOut"); out.innerHTML = "";
+  if(d.wiki){
+    const wb = document.createElement("div"); wb.className = "box";
+    const h = document.createElement("h3"); h.textContent = "📘 백과 요약 · " + d.wiki.title;
+    const p = document.createElement("div"); p.style.fontSize="13px"; p.style.lineHeight="1.5"; p.textContent = d.wiki.extract;
+    const a = document.createElement("a"); a.className="srcLink"; a.href=d.wiki.url; a.target="_blank"; a.textContent="자세히 보기 ↗";
+    wb.append(h,p,a); out.appendChild(wb);
+  }
+  const rb = document.createElement("div"); rb.className = "box";
+  const rh = document.createElement("h3"); rh.textContent = "🔎 실시간 검색 결과";
+  rb.appendChild(rh);
+  (d.results || []).forEach(it=>{
+    const item = document.createElement("div"); item.style.marginBottom="8px";
+    const a = document.createElement("a"); a.className="srcLink"; a.href=it.url; a.target="_blank"; a.textContent = it.title;
+    const s = document.createElement("div"); s.className="small"; s.textContent = `${it.source} · ${it.snippet}`;
+    item.append(a, s); rb.appendChild(item);
+  });
+  if(!(d.results || []).length){
+    const none = document.createElement("div"); none.className = "small"; none.textContent = "위키백과에서도 마땅한 문서를 못 찾았어요. 구글에서 직접 찾아볼까요?";
+    const gl = document.createElement("a"); gl.className = "srcLink"; gl.href = "https://www.google.com/search?q=" + encodeURIComponent(q); gl.target = "_blank"; gl.rel = "noopener"; gl.textContent = "🔎 구글에서 검색 ↗";
+    rb.append(none, gl);
+  }
+  out.appendChild(rb);
+};
+
+function makeBlobDlLink(url, filename, label){
+  const a = document.createElement("a");
+  a.className = "dlLink";
+  a.download = filename;
+  a.textContent = label;
+  a.href = url;
+  fetch(url).then(r=>r.blob()).then(b=>{ a.href = URL.createObjectURL(b); }).catch(()=>{});
+  a.onclick = async (e)=>{
+    if(a.href.startsWith("blob:")) return;
+    e.preventDefault();
+    try{
+      const r = await fetch(url);
+      const b = await r.blob();
+      a.href = URL.createObjectURL(b);
+      a.click();
+    }catch(err){}
+  };
+  return a;
+}
+
+async function generatePPT(topic, notesText){
+  const d = await apiJSON("api/ppt", {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({topic: notesText ? `${topic} (${notesText})` : topic, slides:null})
+  });
+  if(d && d.ok) return d;
+  return await generatePptClient(topic, notesText || "");
+}
+$("pGo").onclick = async ()=>{
+  const topic = $("pTopic").value.trim();
+  if(!topic) return;
+  if(!navigator.onLine){ $("pOut").innerHTML = '<div class="box small">PPT 생성은 인터넷 연결이 필요해요.</div>'; return; }
+  $("pOut").innerHTML = '<div class="box small">자료 조사하고 PPT를 예쁘게 만들고 있어요…</div>';
+  try{
+    const d = await generatePPT(topic, $("pNotes").value.trim());
+    if(!d.ok) throw new Error(d.error);
+    $("pOut").innerHTML = "";
+    const b = document.createElement("div"); b.className = "box";
+    const t = document.createElement("div"); t.textContent = `✅ '${d.filename}' (${d.slides}장) 완성됐어요!`;
+    const a = makeBlobDlLink(d.download_url, d.filename, "📥 " + d.filename + " 받기");
+    b.append(t, a); $("pOut").appendChild(b);
+    doneChime();
+  }catch(e){
+    $("pOut").innerHTML = `<div class="box small">오류: ${e.message}</div>`;
+  }
+};
+
+async function upscaleFile(file){
+  const fd = new FormData();
+  fd.append("image", file);
+  const d = await apiJSON("api/upscale", {method:"POST", body:fd});
+  if(d && d.ok) return d;
+  return await upscaleClient(file);
+}
+$("vGo").onclick = async ()=>{
+  const f = $("vFile").files[0];
+  if(!f){ $("vOut").innerHTML = '<div class="box small">먼저 사진을 선택해 주세요.</div>'; return; }
+  if(!navigator.onLine){ $("vOut").innerHTML = '<div class="box small">화질 개선은 인터넷 연결이 필요해요.</div>'; return; }
+  $("vOut").innerHTML = '<div class="box small">사진 화질 올리는 중이에요…</div>';
+  try{
+    const origUrl = URL.createObjectURL(f);
+    const d = await upscaleFile(f);
+    if(!d.ok) throw new Error(d.error);
+    $("vOut").innerHTML = "";
+    const b = document.createElement("div"); b.className = "box";
+    const info = document.createElement("div"); info.className="small";
+    info.textContent = `해상도 향상: ${d.orig_size} → ${d.new_size}`;
+    const grid = document.createElement("div"); grid.className = "compareGrid";
+    const img1 = document.createElement("img"); img1.src = origUrl;
+    const img2 = document.createElement("img"); img2.src = d.download_url;
+    grid.append(img1, img2);
+    const a = makeBlobDlLink(d.download_url, "edith_enhanced.jpg", "📥 고화질 사진 저장");
+    b.append(info, grid, a); $("vOut").appendChild(b);
+    doneChime();
+  }catch(e){
+    $("vOut").innerHTML = `<div class="box small">오류: ${e.message}</div>`;
+  }
+};
+
+$("imgBtn").onclick = ()=>$("pic").click();
+$("pic").onchange = ev=>{
+  const f = ev.target.files[0]; ev.target.value = "";
+  if(!f) return;
+  pendingFile = f;
+  $("pvImg").src = URL.createObjectURL(f);
+  $("photoPreview").classList.add("on");
+};
+$("pvClear").onclick = ()=>{ pendingFile = null; $("photoPreview").classList.remove("on"); };
+
+/* ---- Core Command Router ---- */
+async function handleCommand(raw){
+  const q = (raw || "").trim();
+  if(!q && !pendingFile) return;
+
+  // 0. Emergency Check FIRST!
+  if(/(프라이데이\s*비상\s*사태|이디스\s*비상\s*사태|비상\s*사태|쫓기|살려\s*줘|112\s*신고)/.test(q)){
+    addMsg("u", q);
+    awaitingCallName = false;
+    triggerEmergency();
+    return;
+  }
+
+  // 0.5 If waiting for call target after tapping 📞
+  if(awaitingCallName){
+    awaitingCallName = false;
+    addMsg("u", q);
+    const hit = findContactByText(q);
+    if(hit){ askCallConfirm(hit); return; }
+    const msg = `'${q}' 님은 저장된 연락처에서 못 찾았어요. [연락처·설정] 탭에서 번호를 저장하시면 바로 연결해 드릴게요!`;
+    addMsg("a", msg); speak(msg); return;
+  }
+
+  if(pendingFile){
+    const f = pendingFile;
+    const origUrl = URL.createObjectURL(f);
+    pendingFile = null; $("photoPreview").classList.remove("on");
+    addMsg("u", q || "이 사진 화질 좋게 해줘", div=>{
+      const im = document.createElement("img"); im.src = origUrl; div.appendChild(im);
+    });
+    if(!navigator.onLine){ addMsg("a", "지금 오프라인이라 사진 화질 개선은 와이파이 연결 후 도와드릴 수 있어요."); return; }
+    setMode("thinking", "VISION LAB · 화질 개선 중…");
+    try{
+      const d = await upscaleFile(f);
+      if(!d.ok) throw new Error(d.error);
+      const reply = `지호님, 사진 해상도를 ${d.orig_size}에서 ${d.new_size}로 2배 키우고 선명하게 보정했어요!`;
+      addMsg("a", reply, div=>{
+        const im = document.createElement("img"); im.src = d.download_url; div.appendChild(im);
+        const a = makeBlobDlLink(d.download_url, "edith_enhanced.jpg", "📥 고화질 사진 받기");
+        div.appendChild(a);
+      });
+      doneChime(); await speak(reply);
+    }catch(e){ addMsg("a", "사진 처리 중 문제가 생겼어요: " + e.message); }
+    setMode("idle"); return;
+  }
+
+  addMsg("u", q);
+  setMode("thinking");
+
+  // 1. Call a saved contact (Ask confirmation before dialing!)
+  if(/(전화|통화|콜)/.test(q) || findContactByText(q)){
+    const hit = findContactByText(q);
+    if(hit){ askCallConfirm(hit); setMode("idle"); return; }
+    if(/(전화|통화)/.test(q)){
+      const msg = "누구한테 전화 걸까요? [연락처·설정] 탭에 저장된 이름을 말씀해 주시면 확인 후 바로 걸어드릴게요.";
+      addMsg("a", msg); await speak(msg); setMode("idle"); return;
+    }
+  }
+
+  // 2. Briefing
+  if(/브리핑/.test(q)){
+    if(!wxCache && navigator.onLine) await loadWeather();
+    const w = wxCache;
+    const nowStr = new Date().toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
+    let msg = `지금 ${nowStr}이에요! `;
+    if(w) msg += `용화동은 ${w.now.temp_c}도에 ${w.now.condition}, 미세먼지는 ${w.air_quality.pm10_grade || "보통"}이네요. `;
+    msg += `현재 메모 ${notesCache.length}개, 타이머 ${timers.length}개 돌고 있어요.`;
+    addMsg("a", msg); doneChime(); await speak(msg); setMode("idle"); return;
+  }
+
+  // 3. Weather
+  if(/(날씨|기온|비\s*와|미세먼지|우산)/.test(q)){
+    if(navigator.onLine) await loadWeather();
+    const w = wxCache;
+    if(!w){ addMsg("a", "아직 날씨 데이터가 안 잡혔어요. 와이파이 연결되면 다시 물어봐 주세요!"); setMode("idle"); return; }
+    const td = w.today || {}, aq = w.air_quality || {};
+    const msg = `지금 용화동 ${w.now.temp_c}도(${w.now.condition})에 체감 ${w.now.feels_like_c}도예요. 오늘 비 올 확률이 ${td.precipitation_chance}%라 나가실 거면 우산 꼭 챙기세요! (미세먼지 ${aq.pm10_grade || "보통"})`;
+    addMsg("a", msg, div=>{
+      const at = document.createElement("div"); at.className="attr"; at.textContent="Apple Weather · AirKorea"; div.appendChild(at);
+    });
+    doneChime(); await speak(msg); setMode("idle"); return;
+  }
+
+  // 4. Timer (Works Offline!)
+  const tmMatch = q.match(/(\d+(?:\.\d+)?)\s*(분|초)\s*(?:타이머|알람)/);
+  if(tmMatch){
+    const val = parseFloat(tmMatch[1]);
+    const ms = tmMatch[2]==="초" ? val*1000 : val*60000;
+    const id = setTimeout(()=>{
+      timers = timers.filter(x=>x!==id);
+      doneChime();
+      const al = `${USER_NAME}님, ${val}${tmMatch[2]} 타이머 다 됐어요!`;
+      addMsg("a", "⏰ " + al);
+      speak(al);
+    }, Math.min(ms, 3600000));
+    timers.push(id);
+    const msg = `네, ${val}${tmMatch[2]} 타이머 맞춰뒀어요!`;
+    addMsg("a", msg); await speak(msg); setMode("idle"); return;
+  }
+
+  // 5. Note (Works Offline!)
+  if(/^(메모|기록)\s+/.test(q)){
+    const text = q.replace(/^(메모|기록)\s+/,"").trim();
+    notesCache.unshift({id:Date.now(), text});
+    renderNotes(notesCache);
+    if(navigator.onLine){
+      await apiJSON("api/notes",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text})});
+      refreshLoad();
+    }
+    const msg = `메모장에 잘 적어뒀어요: "${text}"`;
+    addMsg("a", msg); await speak(msg); setMode("idle"); return;
+  }
+
+  // 5-1. Long-Term Memory (remember / recall, inspired by jarvis_memory)
+  if(/(기억해\s*줘|기억해\s*둬|외워\s*줘|저장해\s*줘)$/.test(q)){
+    const content = q.replace(/(기억해\s*줘|기억해\s*둬|외워\s*줘|저장해\s*줘)$/,"").trim();
+    if(content){
+      const title = content.slice(0, 20);
+      let mems = [];
+      try{ mems = JSON.parse(localStorage.getItem("friday_memories_cache") || "[]"); }catch(e){}
+      mems = [{title, content, updated_at: Date.now()}, ...mems.filter(m=>m.title!==title)].slice(0, 50);
+      try{ localStorage.setItem("friday_memories_cache", JSON.stringify(mems)); }catch(e){}
+      if(navigator.onLine) await apiJSON("api/memory",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title, content})});
+      const msg = `알겠어요! "${content}" — 기억해 뒀어요. 나중에 물어보시면 바로 꺼내드릴게요.`;
+      addMsg("a", msg); doneChime(); await speak(msg); setMode("idle"); return;
+    }
+  }
+  if(/(기억\s*나\??|기억해\??|뭐였지\??|기억\s*목록)$/.test(q)){
+    const kw = q.replace(/(기억\s*나\??|기억해\??|뭐였지\??|기억\s*목록|내|내가\s*말한)/g,"").trim().toLowerCase();
+    let mems = [];
+    if(navigator.onLine){
+      const md = await apiJSON("api/memory" + (kw ? "?q="+encodeURIComponent(kw) : ""));
+      if(md && md.ok) mems = md.memories || [];
+    }
+    if(!mems.length){
+      try{
+        const local = JSON.parse(localStorage.getItem("friday_memories_cache") || "[]");
+        mems = kw ? local.filter(m => (m.title+m.content).toLowerCase().includes(kw)) : local;
+      }catch(e){}
+    }
+    if(mems.length){
+      const top = mems.slice(0, 4).map(m => "• " + m.content).join("\n");
+      const msg = kw ? `"${kw}" 관련해서 기억해 둔 내용이에요:\n${top}` : `제가 기억하고 있는 내용이에요:\n${top}`;
+      addMsg("a", msg); await speak(mems[0].content); setMode("idle"); return;
+    }else if(/기억\s*목록/.test(q)){
+      const msg = "아직 저장된 기억이 없어요! 예를 들어 '내 생일 2월 6일 기억해줘'라고 말해보세요.";
+      addMsg("a", msg); await speak(msg); setMode("idle"); return;
+    }
+  }
+
+  // 6. Math (Works Offline!)
+  const calc = safeCalc(q);
+  if(calc !== null){
+    const msg = `계산해 보니 ${calc}이네요, ${USER_NAME}님!`;
+    addMsg("a", msg); doneChime(); await speak(msg); setMode("idle"); return;
+  }
+
+  // 7. Natural Small Talk (Works Offline!)
+  const talk = smallTalk(q);
+  if(talk){
+    addMsg("a", talk); await speak(talk); setMode("idle"); return;
+  }
+
+  // 8. Offline Guard for online-only tasks
+  if(!navigator.onLine){
+    const msg = "지금 와이파이/데이터가 연결돼 있지 않아요. 오프라인 상태에서도 저랑 일상 토크, 메모, 타이머, 계산, 저장된 연락처 전화, 112 비상신고는 바로 쓰실 수 있어요!";
+    addMsg("a", msg); await speak(msg); setMode("idle"); return;
+  }
+
+  // 9. PPT Generation
+  if(/(ppt|피피티|발표\s*자료|프레젠테이션)/i.test(q)){
+    const topic = q.replace(/(ppt|피피티|발표\s*자료|프레젠테이션|만들어\s*줘|만들어|제작해\s*줘|해\s*줘|에\s*대한|주제로)/gi,"").trim() || "인공지능 미래 전략";
+    setMode("thinking", "PPT STUDIO · 자료 조사 및 제작 중…");
+    try{
+      const d = await generatePPT(topic, "");
+      if(!d.ok) throw new Error(d.error);
+      const msg = `'${topic}' 주제로 자료 조사해서 ${d.slides}장짜리 PPT 만들어 왔어요! 아래 링크 누르시면 바로 다운됩니다.`;
+      addMsg("a", msg, div=>{
+        const a = makeBlobDlLink(d.download_url, d.filename, "📥 " + d.filename + " 다운로드");
+        div.appendChild(a);
+      });
+      doneChime(); await speak(msg);
+    }catch(e){ addMsg("a", "PPT 만드는 중에 문제가 생겼어요: " + e.message); }
+    setMode("idle"); return;
+  }
+
+  // 10. Optional OpenAI Key
+  if(apiKey && !/(검색|찾아|뉴스)/.test(q) && await apiReady()){
+    const data = await apiJSON("api/chat", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({query:q, api_key:apiKey})
+    });
+    if(data && data.ok && data.answer){
+      addMsg("a", data.answer); doneChime(); await speak(data.answer); setMode("idle"); return;
+    }
+  }
+
+  // 11. Smart Google/Web Search
+  const cleanQ = q.replace(/(구글링\s*해\s*줘|검색\s*해\s*줘|찾아\s*줘|알려\s*줘|뭐야|뭔가요|누구야)/g,"").trim() || q;
+  setMode("thinking", "SEARCHING · 웹 정보 찾는 중…");
+  try{
+    const d = await runSearch(cleanQ);
+    let msg = "";
+    if(d.wiki){ msg = d.wiki.extract; }
+    else if(d.results && d.results.length){ msg = `'${cleanQ}' 찾아봤어요! 가장 정확한 건 "${d.results[0].title}" 쪽이네요.`; }
+    else{ msg = `음, '${cleanQ}' 쪽은 딱 맞는 검색 결과가 안 뜨네요. 단어만 조금 바꿔서 다시 물어봐 주실래요?`; }
+    addMsg("a", msg, div=>{
+      if(d.results && d.results.length){
+        const list = document.createElement("div"); list.className="srcList";
+        d.results.slice(0,4).forEach(it=>{
+          const a = document.createElement("a"); a.className="srcLink"; a.href=it.url; a.target="_blank";
+          a.textContent = `🔗 ${it.title} (${it.source})`;
+          list.appendChild(a);
+        });
+        div.appendChild(list);
+      }
+    });
+    doneChime(); await speak(msg);
+  }catch(e){ addMsg("a", "검색하는 중에 잠깐 연결이 끊겼어요."); }
+  setMode("idle");
+}
+
+/* ---- Wake Word ("이디스") & Call Voice Button ---- */
+function startListening(single=true){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){
+    addMsg("sys", "이 화면에서는 마이크 인식이 지원되지 않아 글자로 입력해 주세요.");
+    wakeActive = false; $("wakeBtn").classList.remove("on"); setMode("idle");
+    return false;
+  }
+  try{
+    if(rec) rec.abort();
+    const r = new SR();
+    rec = r;
+    r.lang = "ko-KR";
+    r.interimResults = false;
+    r.continuous = !single;
+    setMode("listening");
+    r.onresult = ev=>{
+      const last = ev.results[ev.results.length-1][0].transcript.trim();
+      if(!last) return;
+      if(/(프라이데이\s*비상\s*사태|이디스\s*비상\s*사태|비상\s*사태)/.test(last)){ triggerEmergency(); return; }
+      if(single){ handleCommand(last); }
+      else if(/(프라이데이|이디스|이디쓰|에디스|에디쓰)/.test(last)){
+        wakeChime();
+        const cmd = last.replace(/(프라이데이|이디스|이디쓰|에디스|에디쓰)[야아님,\s]*/g,"").trim();
+        if(cmd) handleCommand(cmd);
+        else{ addMsg("a", `네 ${USER_NAME}님, 말씀하세요!`); speak(`네 ${USER_NAME}님, 말씀하세요!`); }
+      }
+    };
+    r.onerror = ev=>{
+      const err = ev && ev.error ? ev.error : "unknown";
+      if(err === "not-allowed" || err === "service-not-allowed"){
+        addMsg("sys", "마이크 권한이 차단되어 있어요(" + err + "). 크롬 주소창 왼쪽 자물쇠/설정에서 마이크를 허용해 주세요.");
+        wakeActive = false; $("wakeBtn").classList.remove("on");
+      }else if(err !== "no-speech" && err !== "aborted"){
+        addMsg("sys", "음성 인식 오류: " + err);
+      }
+      if(single || err === "not-allowed" || err === "service-not-allowed") setMode("idle");
+    };
+    r.onend = ()=>{
+      if(wakeActive && !single) setTimeout(()=>{ if(wakeActive) startListening(false); }, 350);
+      else if(mode==="listening") setMode("idle");
+    };
+    r.start();
+    return true;
+  }catch(e){
+    addMsg("sys", "음성 인식 시작 실패: " + (e.message || e));
+    wakeActive = false; $("wakeBtn").classList.remove("on"); setMode("idle");
+    return false;
+  }
+}
+
+$("orb").onclick = ()=>{
+  if(mode==="speaking" && window.speechSynthesis){ speechSynthesis.cancel(); setMode("idle"); return; }
+  wakeChime(); startListening(true);
+};
+$("wakeBtn").onclick = ()=>{
+  wakeActive = !wakeActive;
+  $("wakeBtn").classList.toggle("on", wakeActive);
+  if(wakeActive){
+    wakeChime();
+    addMsg("sys", '호출 대기 시작! "프라이데이" 또는 "프라이데이 비상사태"라고 부르면 바로 반응해요.');
+    startListening(false);
+  }else{
+    if(rec) try{ rec.abort(); }catch(e){}
+    setMode("idle");
+  }
+};
+$("callBtn").onclick = ()=>{
+  awaitingCallName = true;
+  const msg = "누구한테 전화 걸까요? 이름을 말씀하시거나 아래에 입력해 주세요.";
+  addMsg("a", msg);
+  speak(msg);
+  if(!startListening(true)) $("txt").focus();
+};
+
+/* ---- UI Events ---- */
+$("sendBtn").onclick = ()=>{ const v = $("txt").value; $("txt").value=""; handleCommand(v); };
+$("txt").addEventListener("keydown", e=>{ if(e.key==="Enter" && !e.isComposing){ e.preventDefault(); $("sendBtn").click(); } });
+document.querySelectorAll(".chip").forEach(c=>c.onclick = ()=>handleCommand(c.dataset.cmd));
+
+$("muteBtn").textContent = voiceOn ? "🔊" : "🔇";
+$("muteBtn").onclick = ()=>{
+  voiceOn = !voiceOn;
+  localStorage.setItem("edith_voice", voiceOn ? "1" : "0");
+  $("muteBtn").textContent = voiceOn ? "🔊" : "🔇";
+  if(!voiceOn && window.speechSynthesis) speechSynthesis.cancel();
+};
+
+$("voicePreset").value = voicePreset;
+$("voicePreset").onchange = ()=>{
+  voicePreset = $("voicePreset").value;
+  localStorage.setItem("edith_preset", voicePreset);
+};
+$("testVoice").onclick = ()=>speak(`안녕하세요 ${USER_NAME}님, 오늘 기분은 좀 어떠세요?`);
+$("briefBtn").onclick = ()=>{ document.querySelector('nav button[data-tab="core"]').click(); handleCommand("오늘 브리핑 해줘"); };
+
+$("apiKeyInp").value = apiKey;
+$("saveKeyBtn").onclick = ()=>{
+  apiKey = $("apiKeyInp").value.trim();
+  localStorage.setItem("edith_apikey", apiKey);
+  addMsg("sys", apiKey ? "AI 두뇌 API 키가 저장되었습니다." : "API 키가 제거되었습니다.");
+};
+
+/* ---- 3D Holo-Desk Solid Shaded Engine ---- */
+(function(){
+  const cv = $("holoCanvas"); if(!cv) return;
+  const ctx = cv.getContext("2d");
+  let modelA = "reactor", modelB = "glasses", fused = false, fuseAnim = 0;
+  let rx = 0.42, ry = 0.5, scale = 1.0, autoSpin = true, explode = false;
+  let dragging = false, lx = 0, ly = 0, tick = 0;
+
+  const particles = Array.from({length:28}, (_,i)=>({
+    a: (i/28)*Math.PI*2,
+    r: 0.5 + (i%5)*0.22,
+    y: -0.9 + (i%7)*0.3,
+    sp: 0.012 + (i%4)*0.005
+  }));
+
+  function mkMesh(){ return {pts:[], faces:[]}; }
+  function addQuad(m, a,b,c,d, rgb, alpha=0.88, edge="#00e5ff"){
+    const i = m.pts.length;
+    m.pts.push(a,b,c,d);
+    m.faces.push({idx:[i,i+1,i+2,i+3], rgb, alpha, edge});
+  }
+  function addTri(m, a,b,c, rgb, alpha=0.9, edge="#00e5ff"){
+    const i = m.pts.length;
+    m.pts.push(a,b,c);
+    m.faces.push({idx:[i,i+1,i+2], rgb, alpha, edge});
+  }
+  function addBox(m, cx,cy,cz, sx,sy,sz, rgb, alpha=0.88, edge="#00e5ff"){
+    const x0=cx-sx, x1=cx+sx, y0=cy-sy, y1=cy+sy, z0=cz-sz, z1=cz+sz;
+    addQuad(m,[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],rgb,alpha,edge);
+    addQuad(m,[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],rgb,alpha,edge);
+    addQuad(m,[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],rgb,alpha,edge);
+    addQuad(m,[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],rgb,alpha,edge);
+    addQuad(m,[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1],rgb,alpha,edge);
+    addQuad(m,[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0],rgb,alpha,edge);
+  }
+  function addCyl(m, cx,cy,cz, r1, r2, h, segs, rgb, alpha=0.88, edge="#00e5ff"){
+    const z0 = cz - h/2, z1 = cz + h/2;
+    for(let i=0;i<segs;i++){
+      const a0=(i/segs)*Math.PI*2, a1=((i+1)/segs)*Math.PI*2;
+      const c0=Math.cos(a0), s0=Math.sin(a0), c1=Math.cos(a1), s1=Math.sin(a1);
+      addQuad(m,[cx+c0*r1,cy+s0*r1,z0],[cx+c1*r1,cy+s1*r1,z0],[cx+c1*r2,cy+s1*r2,z1],[cx+c0*r2,cy+s0*r2,z1],rgb,alpha,edge);
+      addTri(m,[cx,cy,z1],[cx+c0*r2,cy+s0*r2,z1],[cx+c1*r2,cy+s1*r2,z1],rgb,alpha,edge);
+      addTri(m,[cx,cy,z0],[cx+c1*r1,cy+s1*r1,z0],[cx+c0*r1,cy+s0*r1,z0],rgb,alpha,edge);
+    }
+  }
+  function addRingTube(m, cx,cy,cz, rIn, rOut, h, segs, rgb, alpha=0.9, edge="#00e5ff"){
+    const z0 = cz - h/2, z1 = cz + h/2;
+    for(let i=0;i<segs;i++){
+      const a0=(i/segs)*Math.PI*2, a1=((i+1)/segs)*Math.PI*2;
+      const c0=Math.cos(a0), s0=Math.sin(a0), c1=Math.cos(a1), s1=Math.sin(a1);
+      addQuad(m,[cx+c0*rOut,cy+s0*rOut,z0],[cx+c1*rOut,cy+s1*rOut,z0],[cx+c1*rOut,cy+s1*rOut,z1],[cx+c0*rOut,cy+s0*rOut,z1],rgb,alpha,edge);
+      addQuad(m,[cx+c1*rIn,cy+s1*rIn,z0],[cx+c0*rIn,cy+s0*rIn,z0],[cx+c0*rIn,cy+s0*rIn,z1],[cx+c1*rIn,cy+s1*rIn,z1],rgb,alpha,edge);
+      addQuad(m,[cx+c0*rIn,cy+s0*rIn,z1],[cx+c1*rIn,cy+s1*rIn,z1],[cx+c1*rOut,cy+s1*rOut,z1],[cx+c0*rOut,cy+s0*rOut,z1],rgb,alpha,edge);
+      addQuad(m,[cx+c1*rIn,cy+s1*rIn,z0],[cx+c0*rIn,cy+s0*rIn,z0],[cx+c0*rOut,cy+s0*rOut,z0],[cx+c1*rOut,cy+s1*rOut,z0],rgb,alpha,edge);
+    }
+  }
+
+  function buildModel(name){
+    const m = mkMesh();
+    const ex = explode ? 0.35 : 0;
+    if(name === "reactor"){
+      addRingTube(m,0,0,0.18+ex,0.62,1.05,0.22,18,[30,170,220],0.88,"#00e5ff");
+      addRingTube(m,0,0,-0.18-ex,0.58,0.98,0.2,18,[180,45,70],0.9,"#ff4d6d");
+      addCyl(m,0,0,0,0.42,0.42,0.34,16,[180,248,255],0.95,"#ffffff");
+      for(let i=0;i<10;i++){
+        const a=(i/10)*Math.PI*2;
+        addBox(m,Math.cos(a)*0.82,Math.sin(a)*0.82,0,0.09,0.09,0.22+ex*0.4,[0,229,255],0.92,"#9af6ff");
+      }
+    }else if(name === "glasses"){
+      addBox(m,-0.66,0,0.36+ex,0.46,0.26,0.05,[0,210,255],0.58,"#9af6ff");
+      addBox(m,0.66,0,0.36+ex,0.46,0.26,0.05,[0,210,255],0.58,"#9af6ff");
+      addBox(m,-0.66,-0.28,0.36+ex,0.48,0.04,0.07,[190,215,235],0.92,"#ffffff");
+      addBox(m,0.66,-0.28,0.36+ex,0.48,0.04,0.07,[190,215,235],0.92,"#ffffff");
+      addBox(m,0,-0.18,0.36+ex,0.22,0.04,0.06,[220,235,245],0.94,"#ffffff");
+      addBox(m,-1.14,-0.22,-0.32-ex*0.5,0.04,0.04,0.68,[220,45,70],0.92,"#ff6b81");
+      addBox(m,1.14,-0.22,-0.32-ex*0.5,0.04,0.04,0.68,[220,45,70],0.92,"#ff6b81");
+    }else if(name === "helmet"){
+      addBox(m,0,-0.05,-0.08-ex*0.4,0.72,0.92,0.66,[195,28,48],0.92,"#ff6b81");
+      addBox(m,0,0.04,0.42+ex,0.56,0.78,0.28,[245,185,45],0.95,"#ffe066");
+      addBox(m,-0.28,-0.18,0.7+ex,0.18,0.06,0.05,[130,248,255],0.98,"#ffffff");
+      addBox(m,0.28,-0.18,0.7+ex,0.18,0.06,0.05,[130,248,255],0.98,"#ffffff");
+      addBox(m,0,0.62,0.48+ex,0.38,0.18,0.22,[195,28,48],0.94,"#ff6b81");
+    }else if(name === "drone"){
+      addBox(m,0,0,0,0.46,0.18,0.48,[45,175,220],0.92,"#00e5ff");
+      addCyl(m,0,0,0.18+ex*0.4,0.18,0.14,0.16,12,[255,60,90],0.95,"#ff9eb5");
+      [[0.88,-0.18-ex,0.78],[-0.88,-0.18-ex,0.78],[0.88,-0.18-ex,-0.78],[-0.88,-0.18-ex,-0.78]].forEach(([rx0,ry0,rz0])=>{
+        addBox(m,rx0*0.5,ry0*0.5,rz0*0.5,0.42,0.05,0.05,[180,220,240],0.9,"#00e5ff");
+        addRingTube(m,rx0,ry0,rz0,0.24,0.34,0.1,12,[0,210,255],0.85,"#9af6ff");
+      });
+    }else if(name === "spider"){
+      addCyl(m,0,0,0,0.36,0.28,0.26,12,[215,35,60],0.94,"#ff6b81");
+      addCyl(m,0,-0.18-ex*0.3,0.24,0.2,0.14,0.2,10,[0,225,255],0.95,"#ffffff");
+      for(const s of [-1,1]){
+        for(let i=0;i<4;i++){
+          const y0 = -0.35 + i*0.24;
+          addBox(m,s*0.62,y0,0.16+ex*0.4,0.34,0.05,0.05,[220,40,65],0.9,"#ff8fa3");
+          addBox(m,s*1.08,y0+0.12,-0.12,0.28,0.04,0.04,[0,220,255],0.9,"#9af6ff");
+        }
+      }
+    }else if(name === "rocket"){
+      addCyl(m,0,0,-0.1,0.4,0.38,1.25,14,[215,235,248],0.94,"#00e5ff");
+      addCyl(m,0,0,0.82+ex,0.38,0.02,0.62,14,[230,48,72],0.95,"#ff8fa3");
+      addCyl(m,0,0,-0.95-ex,0.28,0.05,0.42,12,[255,175,35],0.9,"#ffe066");
+      for(let i=0;i<4;i++){
+        const a=(i/4)*Math.PI*2;
+        addBox(m,Math.cos(a)*0.52,Math.sin(a)*0.52,-0.62-ex*0.4,0.22,0.05,0.26,[220,42,68],0.92,"#ff6b81");
+      }
+    }else if(name === "tesseract"){
+      const o = explode ? 0.98 : 0.78, n = explode ? 0.34 : 0.42;
+      addBox(m,0,0,0,n,n,n,[220,250,255],0.95,"#ffffff");
+      addBox(m,0,0,0,o,o,o,[0,215,255],0.38,"#00e5ff");
+    }else if(name === "car"){
+      addBox(m,0,0.18,0,0.52,0.18,1.18,[220,38,65],0.94,"#ff6b81");
+      addBox(m,0,-0.08-ex*0.3,-0.08,0.44,0.16,0.56,[30,190,235],0.72,"#9af6ff");
+      addBox(m,-0.32,0.16,1.18,0.12,0.06,0.04,[255,230,120],0.98,"#ffffff");
+      addBox(m,0.32,0.16,1.18,0.12,0.06,0.04,[255,230,120],0.98,"#ffffff");
+      [[-0.56,0.34,0.72],[0.56,0.34,0.72],[-0.56,0.34,-0.72],[0.56,0.34,-0.72]].forEach(([wx,wy,wz])=>{
+        addBox(m,wx+(wx>0?ex*0.4:-ex*0.4),wy,wz,0.1,0.22,0.22,[45,55,70],0.95,"#00e5ff");
+      });
+    }else if(name === "phone"){
+      addBox(m,0,0,0,0.48,0.88,0.07,[45,65,90],0.95,"#00e5ff");
+      addBox(m,0,0,0.05+ex*0.4,0.42,0.78,0.02,[0,210,255],0.85,"#9af6ff");
+      addBox(m,-0.22,-0.55,-0.06-ex*0.3,0.16,0.18,0.03,[20,30,45],0.95,"#ffb020");
+    }else if(name === "headset"){
+      addBox(m,0,-0.65-ex*0.3,0,0.68,0.08,0.14,[40,175,225],0.94,"#00e5ff");
+      addBox(m,-0.68,-0.25,0,0.08,0.38,0.12,[220,45,75],0.92,"#ff6b81");
+      addBox(m,0.68,-0.25,0,0.08,0.38,0.12,[220,45,75],0.92,"#ff6b81");
+      addCyl(m,-0.74-ex*0.4,0.15,0,0.26,0.28,0.18,14,[30,45,65],0.95,"#00e5ff");
+      addCyl(m,0.74+ex*0.4,0.15,0,0.26,0.28,0.18,14,[30,45,65],0.95,"#00e5ff");
+    }else if(name === "robot"){
+      addBox(m,0,-0.45-ex*0.3,0,0.44,0.34,0.38,[40,185,230],0.94,"#9af6ff");
+      addBox(m,-0.16,-0.46-ex*0.3,0.39,0.09,0.07,0.04,[255,240,120],0.98,"#ffffff");
+      addBox(m,0.16,-0.46-ex*0.3,0.39,0.09,0.07,0.04,[255,240,120],0.98,"#ffffff");
+      addBox(m,0,0.18,0,0.48,0.42,0.34,[220,48,75],0.92,"#ff8fa3");
+      addBox(m,-0.64-ex*0.4,0.16,0,0.12,0.34,0.14,[180,220,240],0.92,"#00e5ff");
+      addBox(m,0.64+ex*0.4,0.16,0,0.12,0.34,0.14,[180,220,240],0.92,"#00e5ff");
+      addBox(m,-0.22,0.76+ex*0.2,0,0.14,0.24,0.18,[45,60,80],0.94,"#00e5ff");
+      addBox(m,0.22,0.76+ex*0.2,0,0.14,0.24,0.18,[45,60,80],0.94,"#00e5ff");
+    }else if(name === "guitar"){
+      addBox(m,0,0.42,0,0.54,0.52,0.1,[225,42,68],0.94,"#ff8fa3");
+      addBox(m,0,-0.45-ex*0.3,0,0.1,0.58,0.06,[220,175,90],0.94,"#ffe066");
+      addBox(m,0,-1.08-ex*0.4,0,0.16,0.18,0.07,[225,42,68],0.94,"#ff6b81");
+      addBox(m,0,0.36,0.11+ex*0.2,0.24,0.12,0.04,[230,245,255],0.95,"#00e5ff");
+    }else if(name === "sneaker"){
+      addBox(m,0,0.38+ex*0.2,0,0.36,0.12,0.92,[240,248,255],0.96,"#00e5ff");
+      addBox(m,0,0.12,0.05,0.32,0.2,0.78,[225,45,70],0.94,"#ff8fa3");
+      addBox(m,0,-0.12-ex*0.2,-0.22,0.3,0.18,0.42,[35,180,225],0.92,"#9af6ff");
+    }else if(name === "watch"){
+      addBox(m,0,0,0,0.36,0.42,0.12,[35,50,70],0.95,"#00e5ff");
+      addBox(m,0,0,0.12+ex*0.3,0.28,0.34,0.03,[0,225,255],0.88,"#ffffff");
+      addBox(m,0,-0.68-ex*0.2,0,0.22,0.32,0.05,[220,45,75],0.92,"#ff6b81");
+      addBox(m,0,0.68+ex*0.2,0,0.22,0.32,0.05,[220,45,75],0.92,"#ff6b81");
+    }else if(name === "coffee"){
+      addCyl(m,0,0.15,0,0.52,0.58,0.88,16,[235,245,255],0.94,"#00e5ff");
+      addBox(m,0.68+ex*0.3,0.15,0,0.2,0.28,0.1,[220,160,60],0.92,"#ffe066");
+      addRingTube(m,0,-0.55-ex*0.3,0,0.18,0.28,0.06,12,[160,245,255],0.6,"#ffffff");
+    }else{
+      addCyl(m,0,0,-0.32-ex*0.4,0.68,0.86,0.88,16,[235,75,95],0.92,"#ff8fa3");
+      addCyl(m,0,0,0.18,0.9,0.9,0.12,16,[245,248,255],0.95,"#ffffff");
+      addCyl(m,0,0,0.68+ex,0.16,0.56,0.56,14,[255,180,40],0.85,"#ffe066");
+      addCyl(m,0,0,0.38+ex*0.5,0.56,0.16,0.48,14,[0,220,255],0.82,"#9af6ff");
+    }
+    return m;
+  }
+
+  function xform(p, ox,oy,oz){
+    const px=p[0]+ox, py=p[1]+oy, pz=p[2]+oz;
+    const cy=Math.cos(ry), sy=Math.sin(ry), cx=Math.cos(rx), sx=Math.sin(rx);
+    const x = px*cy - pz*sy, z = px*sy + pz*cy;
+    const y = py*cx - z*sx, z2 = py*sx + z*cx;
+    const d = 4.1 / (4.1 - z2);
+    return {x, y, z:z2, sx: cv.width/2 + x*112*scale*d, sy: cv.height/2 - 12 + y*112*scale*d};
+  }
+
+  function collectFaces(name, ox,oy,oz, out){
+    const m = buildModel(name);
+    const tp = m.pts.map(p=>xform(p, ox,oy,oz));
+    const lx=0.45, ly=-0.68, lz=0.58;
+    for(const f of m.faces){
+      const ps = f.idx.map(i=>tp[i]);
+      let avgZ = 0;
+      for(const p of ps) avgZ += p.z;
+      avgZ /= ps.length;
+      const ux = ps[1].x-ps[0].x, uy = ps[1].y-ps[0].y, uz = ps[1].z-ps[0].z;
+      const vx = ps[2].x-ps[0].x, vy = ps[2].y-ps[0].y, vz = ps[2].z-ps[0].z;
+      let nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+      const nl = Math.hypot(nx,ny,nz) || 1;
+      nx/=nl; ny/=nl; nz/=nl;
+      const dot = Math.abs(nx*lx + ny*ly + nz*lz);
+      const shade = 0.42 + dot * 0.68;
+      out.push({ps, z:avgZ, rgb:f.rgb, alpha:f.alpha, edge:f.edge, shade});
+    }
+  }
+
+  function draw(){
+    tick += 1;
+    if(autoSpin && !dragging) ry += fused && fuseAnim < 1 ? 0.085 : 0.015;
+    if(fused && fuseAnim < 1){
+      fuseAnim = Math.min(1, fuseAnim + 0.025);
+      if(fuseAnim >= 1) $("holoModeTag").textContent = "FUSED 3D · 합체 완료!";
+    }
+    ctx.clearRect(0,0,cv.width,cv.height);
+
+    // Holographic Pedestal Rings & Projection Glow
+    const baseY = cv.height * 0.78;
+    const grd = ctx.createRadialGradient(cv.width/2, baseY, 10, cv.width/2, baseY, 145);
+    grd.addColorStop(0, "rgba(0,229,255,0.28)");
+    grd.addColorStop(1, "rgba(0,229,255,0)");
+    ctx.fillStyle = grd;
+    ctx.beginPath(); ctx.ellipse(cv.width/2, baseY, 145, 42, 0, 0, Math.PI*2); ctx.fill();
+
+    ctx.strokeStyle = "rgba(0,229,255,0.42)"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.ellipse(cv.width/2, baseY, 118, 30, 0, 0, Math.PI*2); ctx.stroke();
+    ctx.strokeStyle = "rgba(255,176,32,0.45)"; ctx.lineWidth = 1.2;
+    ctx.setLineDash([8,6]);
+    ctx.beginPath(); ctx.ellipse(cv.width/2, baseY, 82, 20, 0, 0, Math.PI*2); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Floating holographic particles
+    for(const pt of particles){
+      pt.a += pt.sp;
+      const px = cv.width/2 + Math.cos(pt.a + tick*0.01)*pt.r*95;
+      const py = cv.height/2 + pt.y*85 + Math.sin(tick*0.03 + pt.a)*8;
+      ctx.fillStyle = "rgba(154,246,255,0.55)";
+      ctx.fillRect(px, py, 2, 2);
+    }
+
+    const faces = [];
+    if(fused){
+      const gap = (1 - fuseAnim) * 1.65;
+      collectFaces(modelA, -gap, 0, 0, faces);
+      collectFaces(modelB, gap, 0, 0, faces);
+    }else{
+      collectFaces(modelA, 0, 0, 0, faces);
+    }
+    faces.sort((a,b)=>a.z - b.z);
+
+    for(const f of faces){
+      const r = Math.min(255, Math.round(f.rgb[0]*f.shade));
+      const g = Math.min(255, Math.round(f.rgb[1]*f.shade));
+      const b = Math.min(255, Math.round(f.rgb[2]*f.shade));
+      ctx.beginPath();
+      ctx.moveTo(f.ps[0].sx, f.ps[0].sy);
+      for(let i=1;i<f.ps.length;i++) ctx.lineTo(f.ps[i].sx, f.ps[i].sy);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(${r},${g},${b},${f.alpha})`;
+      ctx.fill();
+      ctx.strokeStyle = f.edge;
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
+    }
+
+    if(fused && fuseAnim < 1){
+      ctx.strokeStyle = "#ffb020"; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(cv.width/2, cv.height/2-10, (1-fuseAnim)*120 + 22, 0, Math.PI*2); ctx.stroke();
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+
+  cv.addEventListener("pointerdown", e=>{ dragging=true; lx=e.clientX; ly=e.clientY; });
+  window.addEventListener("pointermove", e=>{
+    if(!dragging) return;
+    ry += (e.clientX - lx)*0.012; rx += (e.clientY - ly)*0.012;
+    lx = e.clientX; ly = e.clientY;
+  });
+  window.addEventListener("pointerup", ()=>{ dragging=false; });
+
+  $("holoSelA").onchange = ()=>{ modelA = $("holoSelA").value; if(!fused) $("holoModeTag").textContent = "360° 터치 회전"; beep(820,0.05); };
+  $("holoSelB").onchange = ()=>{ modelB = $("holoSelB").value; beep(920,0.05); };
+  $("holoFuseBtn").onclick = ()=>{
+    modelA = $("holoSelA").value; modelB = $("holoSelB").value;
+    fused = true; fuseAnim = 0;
+    $("holoModeTag").textContent = "FUSING… 합체 중!";
+    wakeChime(); setTimeout(doneChime, 450);
+  };
+  $("holoSingleBtn").onclick = ()=>{
+    fused = false; modelA = $("holoSelA").value;
+    $("holoModeTag").textContent = "단일 모델 360°"; beep(700,0.05);
+  };
+  $("holoSpin").onclick = ()=>{ autoSpin=!autoSpin; $("holoSpin").textContent = "🔄 회전: " + (autoSpin?"ON":"OFF"); };
+  $("holoExplode").onclick = ()=>{ explode=!explode; $("holoExplode").classList.toggle("pri", explode); beep(660,0.07); };
+  $("holoZoomIn").onclick = ()=>{ scale = Math.min(1.6, scale+0.15); };
+  $("holoZoomOut").onclick = ()=>{ scale = Math.max(0.6, scale-0.15); };
+})();
+/* ---- 6. MOVIE E.D.I.T.H. TARGET SCANNER ---- */
+(function(){
+  const LS_TARGETS = "edith_targets_v1";
+  const demoTargets = [
+    {id:"son", name:"손흥민", role:"대한민국 축구 국가대표 · 캡틴", level:"LEGEND · NO.7", memo:"• 기본 정보: 1992년 7월 8일 강원도 춘천 출생 / 등번호 7번\n• 소속 경력: 함부르크 SV → 바이어 레버쿠젠 → 토트넘 홋스퍼 FC (주장)\n• 주요 기록: 아시아 선수 최초 EPL 통산 100골 돌파, 2021-22 EPL 골든부트, FIFA 푸스카스상 수상\n• 시그니처: 골 넣은 뒤 양손으로 카메라 셔터를 누르는 '찰칵 세리머니'", img:""},
+    {id:"faker", name:"페이커 (이상혁)", role:"프로게이머 · T1 미드라이너", level:"GOAT · 5x WORLD CHAMP", memo:"• 소속: T1 (2013~현재, LCK 10회 우승)\n• 대표 업적: LoL 월드 챔피언십(롤드컵) 사상 최초 5회 우승, 아시안게임 금메달\n• 핵심 능력: 극한의 반응속도, 전 라인 상황 파악(맵리딩), 클러치 플레이 메이킹\n• 특징: '불사대마왕' 칭호. e스포츠 역사상 최고 선수로 평가받음", img:""},
+    {id:"iu", name:"아이유 (이지은)", role:"싱어송라이터 · 배우", level:"TOP ARTIST · ALL-KILL", memo:"• 활동: 2008년 데뷔, 자작곡·프로듀싱·연기 모두 최정상급\n• 대표 업적: 잠실 주경기장·상암 월드컵경기장 단독 콘서트 매진, 다수 음원 차트 올킬\n• 대표작: [좋은 날], [밤편지], [팔레트] / 드라마 [나의 아저씨], [호텔 델루나]\n• 특징: 독보적인 음색과 섬세한 가사, 꾸준한 기부와 팬 사랑(유애나)", img:""},
+    {id:"yoo", name:"유재석", role:"방송인 · 국민 MC", level:"TRUST 100% · ICON", memo:"• 활동: 대한민국 방송 3사 + 백상예술대상 대상 20회 이상 수상\n• 대표작: [무한도전], [런닝맨], [놀면 뭐하니?], [유 퀴즈 온 더 블럭]\n• 핵심 능력: 출연진 모두를 살리는 진행력, 순발력, 30년 넘게 유지한 철저한 사생활 관리\n• 특징: 전 세대 호감도 최상위권, '유느님'으로 불림", img:""},
+    {id:"musk", name:"일론 머스크", role:"테슬라 · 스페이스X CEO", level:"TECH TITAN", memo:"• 주요 기업: Tesla(전기차·자율주행), SpaceX(우주 로켓), xAI(인공지능), X\n• 대표 업적: 재사용 로켓 팰컨9 상용화, 전기차 대중화 주도, 스타링크 위성망 구축\n• 핵심 전략: 수직계열화와 빠른 실행력, 화성 이주 프로젝트 추진\n• 특징: 한 마디로 전 세계 시장과 여론이 출렁이는 대표 테크 리더", img:""},
+    {id:"tony", name:"토니 스타크", role:"아이언맨 · E.D.I.T.H. 창립자", level:"CREATOR · 100%", memo:"• 정체: 천재 공학자, 억만장자, 어벤져스 핵심 창립 멤버\n• 대표 발명: 아크 리액터, 자비스(J.A.R.V.I.S.), 프라이데이, 나노테크 슈트, E.D.I.T.H. 안경\n• 핵심 능력: 전술·공학 천재, 위기 상황 즉흥 개조 및 AI 시스템 총괄\n• 특징: 피터 파커에게 자신의 후계자용 전술 안경 E.D.I.T.H.를 남김", img:""},
+    {id:"peter", name:"피터 파커", role:"스파이더맨 · 정식 후계자", level:"ALPHA ACCESS", memo:"• 정체: 미드타운 과학고 학생이자 친절한 이웃 스파이더맨\n• 대표 능력: 스파이더 센스(위험 감지), 초인적 근력·반사신경, 자체 제작 웹 슈터\n• 권한: 토니 스타크로부터 E.D.I.T.H. 전술 안경 정식 인계\n• 특징: 천재적 과학 감각과 사람을 먼저 생각하는 히어로 정신", img:""},
+    {id:"edith", name:"E.D.I.T.H.", role:"전술 AI 시스템 · OS v4.5", level:"SYSTEM ONLINE", memo:"• 정식 명칭: Even Dead, I'm The Hero\n• 기능: 실시간 웹 검색, 아산 용화동 기상 브리핑, PPT 제작, 사진 화질 2배 개선, 3D 홀로데스크, 112 비상 연결\n• 관리자: 김지호 님 전용 커스텀 AI 비서 코어", img:""}
+  ];
+  let userTargets = [];
+  try{ userTargets = JSON.parse(localStorage.getItem(LS_TARGETS)||"[]"); }catch(e){}
+  function saveTargets(){ try{ localStorage.setItem(LS_TARGETS, JSON.stringify(userTargets)); }catch(e){} }
+  let activeId = "peter";
+  let scanTimer = null;
+
+  function allTargets(){
+    return [...userTargets, ...demoTargets];
+  }
+
+  function renderChips(){
+    const wrap = $("tChips");
+    const sel = $("tSelect");
+    if(!wrap) return;
+    wrap.innerHTML = "";
+    if(sel) sel.innerHTML = "";
+    allTargets().forEach(t=>{
+      if(sel){
+        const opt = document.createElement("option");
+        opt.value = t.id;
+        opt.textContent = "🎯 " + t.name + (t.role ? " ("+t.role+")" : "");
+        if(t.id===activeId) opt.selected = true;
+        sel.appendChild(opt);
+      }
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (t.id===activeId ? " pri" : "");
+      b.style.cssText = t.id===activeId ? "border-color:#00e5ff;color:#00e5ff;background:rgba(0,229,255,0.16);font-weight:700" : "";
+      b.textContent = "🎯 " + t.name;
+      b.onclick = ()=> runLockOn(t.id);
+      wrap.appendChild(b);
+    });
+  }
+
+  function runLockOn(id){
+    activeId = id;
+    renderChips();
+    const t = allTargets().find(x=>x.id===id) || demoTargets[0];
+    const badge = $("tStatusBadge");
+    const laser = $("tLaser");
+    const ring = $("tReticle");
+    badge.textContent = "SCANNING TARGET…";
+    badge.style.color = "#ffb020";
+    laser.style.display = "block";
+    ring.style.transform = "scale(1.22) rotate(45deg)";
+    beep(880, 0.06); setTimeout(()=>beep(1180, 0.06), 110);
+    if(scanTimer) clearTimeout(scanTimer);
+
+    $("tName").textContent = "분석 중…";
+    $("tRole").textContent = "데이터 대조 중";
+    $("tLevel").textContent = "SCAN";
+    $("tMemo").textContent = "타깃 식별 데이터를 불러오고 있습니다…";
+
+    const preview = $("tPhoto");
+    const sil = $("tSilhouette");
+    if(t.img){
+      preview.src = t.img; preview.style.display = "block"; sil.style.display = "none";
+    }else{
+      preview.style.display = "none"; sil.style.display = "flex";
+    }
+
+    scanTimer = setTimeout(()=>{
+      badge.textContent = "TARGET LOCKED · 식별 완료";
+      badge.style.color = "#00ffaa";
+      laser.style.display = "none";
+      ring.style.transform = "scale(1) rotate(0deg)";
+      doneChime();
+      $("tName").textContent = t.name;
+      $("tRole").textContent = t.role || "등록 타깃";
+      $("tLevel").textContent = t.level || "IDENTIFIED";
+      $("tMemo").textContent = t.memo || "등록된 설명이 없습니다.";
+    }, 280);
+  }
+
+  if($("tSelect")) $("tSelect").onchange = ()=> runLockOn($("tSelect").value);
+  if($("tLockBtn")) $("tLockBtn").onclick = ()=> runLockOn($("tSelect").value);
+
+  if($("tPhotoFile")){
+    $("tPhotoFile").onchange = (e)=>{
+      const f = e.target.files[0];
+      if(!f) return;
+      const r = new FileReader();
+      r.onload = ()=>{
+        const newT = {
+          id: "u_" + Date.now(),
+          name: ($("tInName").value.trim() || "스캔 타깃"),
+          role: ($("tInRole").value.trim() || "사진 스캔"),
+          level: "LOCKED",
+          memo: ($("tInMemo").value.trim() || "사진으로 스캔된 타깃입니다."),
+          img: r.result
+        };
+        userTargets.unshift(newT);
+        saveTargets();
+        runLockOn(newT.id);
+      };
+      r.readAsDataURL(f);
+    };
+  }
+
+  if($("tAddBtn")){
+    $("tAddBtn").onclick = ()=>{
+      const name = $("tInName").value.trim();
+      if(!name){ beep(300,0.08); return; }
+      const newT = {
+        id: "u_" + Date.now(),
+        name,
+        role: $("tInRole").value.trim() || "등록 인물",
+        level: "IDENTIFIED",
+        memo: $("tInMemo").value.trim() || "등록된 설명이 없습니다.",
+        img: ""
+      };
+      userTargets.unshift(newT);
+      saveTargets();
+      $("tInName").value=""; $("tInRole").value=""; $("tInMemo").value="";
+      runLockOn(newT.id);
+    };
+  }
+
+  if($("tRescanBtn")) $("tRescanBtn").onclick = ()=> runLockOn(activeId);
+  renderChips();
+  runLockOn(activeId);
+})();
+let jarvisMode = false;
+function setJarvisMode(on){
+  jarvisMode = !!on;
+  document.body.classList.toggle("jarvis-mode", jarvisMode);
+  const h1 = document.querySelector("header h1");
+  const sub = $("netLabel");
+  if(h1) h1.textContent = jarvisMode ? "J.A.R.V.I.S. CORE v7.0" : "E.D.I.T.H. OS v4.5";
+  if(sub) sub.textContent = jarvisMode ? `GOLD MODE · ${USER_NAME} 주인님 전용 집사` : `ONLINE · ${USER_NAME}님 전용 비서`;
+  if($("jarvisBtn")) $("jarvisBtn").textContent = jarvisMode ? "💎 이디스 블루" : "⚡ 자비스 골드";
+  if($("jarvisSuitBox")) $("jarvisSuitBox").style.display = jarvisMode ? "block" : "none";
+  if($("droneBtn")) $("droneBtn").style.display = jarvisMode ? "none" : "inline-flex";
+  if($("satBtn")) $("satBtn").style.display = jarvisMode ? "none" : "inline-flex";
+  if(jarvisMode && $("edithDroneBox")) $("edithDroneBox").style.display = "none";
+  if(jarvisMode && $("satScanBox")) $("satScanBox").style.display = "none";
+  voicePreset = jarvisMode ? "jarvis" : "natural";
+  if($("voicePreset")) $("voicePreset").value = voicePreset;
+  if(jarvisMode){
+    wakeChime();
+    const msg = `안녕하십니까, ${USER_NAME} 주인님. J.A.R.V.I.S. 골드 서브코어 가동 완료했습니다. 모든 시스템이 정상 작동 중입니다.`;
+    addMsg("a", msg); speak(msg);
+  }else{
+    beep(960, 0.08);
+    const msg = `E.D.I.T.H. 블루 코어로 복귀했습니다, ${USER_NAME}님!`;
+    addMsg("a", msg); speak(msg);
+  }
+}
+if($("jarvisBtn")) $("jarvisBtn").onclick = ()=> setJarvisMode(!jarvisMode);
+if($("suitScanBtn")) $("suitScanBtn").onclick = ()=>{
+  $("suitStatus").textContent = "SCANNING…";
+  $("suitStatus").style.color = "#ffb020";
+  $("sPower").textContent = "88.2%"; $("sArmor").textContent = "94%"; $("sFlight").textContent = "CHECK"; $("sWeapon").textContent = "SYNC";
+  beep(760,0.06); setTimeout(()=>beep(980,0.06),120);
+  setTimeout(()=>{
+    $("suitStatus").textContent = "100% OPTIMAL";
+    $("suitStatus").style.color = "#00ffaa";
+    $("sPower").textContent = "100%"; $("sArmor").textContent = "100%"; $("sFlight").textContent = "READY"; $("sWeapon").textContent = "ARMED";
+    doneChime();
+    const msg = "마크 85 전체 슈트 스캔 완료. 아크 리액터 출력 100%, 나노 아머와 리펄서 모두 최상입니다.";
+    addMsg("a", msg); speak(msg);
+  }, 550);
+};
+let battleOn = false, bKills = 0, bRaf = 0;
+let bEnemies = [], bBeams = [], bSparks = [], bTick = 0;
+function startBattle(){
+  const bw = $("battleWrap"), cv = $("battleCanvas");
+  if(!bw || !cv) return;
+  bw.style.display = "block";
+  if(battleOn) return;
+  battleOn = true; bKills = 0; bEnemies = []; bBeams = []; bSparks = [];
+  const ctx = cv.getContext("2d");
+  function fireAt(tx, ty){
+    bBeams.push({x1:48, y1:68, x2:tx, y2:ty, life:10});
+    beep(1150, 0.05, "sawtooth");
+    bEnemies.forEach(en=>{
+      if(Math.hypot(en.x - tx, en.y - ty) < 28){
+        en.hp = 0; bKills++;
+        $("battleScore").textContent = `KILLS: ${bKills} · 터치해서 리펄서 발사!`;
+        for(let i=0;i<10;i++) bSparks.push({x:en.x,y:en.y,vx:(Math.random()-0.5)*5,vy:(Math.random()-0.5)*5,life:16});
+      }
+    });
+    bEnemies = bEnemies.filter(e=>e.hp>0);
+  }
+  cv.onclick = (e)=>{
+    const r = cv.getBoundingClientRect();
+    fireAt((e.clientX - r.left)*(cv.width/r.width), (e.clientY - r.top)*(cv.height/r.height));
+  };
+  function loop(){
+    if(!battleOn) return;
+    bTick++;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    if(bTick % 42 === 0 && bEnemies.length < 5){
+      bEnemies.push({x:cv.width+15, y:22+Math.random()*90, vx:-(1.1+Math.random()*1.1), hp:1});
+    }
+    if(bTick % 55 === 0 && bEnemies.length){
+      const t = bEnemies[0]; fireAt(t.x, t.y);
+    }
+    // Iron Man Mark 85 Silhouette
+    const hy = 68 + Math.sin(bTick*0.09)*6;
+    ctx.fillStyle = "#c81e32"; ctx.fillRect(28, hy-14, 18, 28);
+    ctx.fillStyle = "#ffb020"; ctx.fillRect(32, hy-22, 12, 10);
+    ctx.fillStyle = "#00e5ff"; ctx.fillRect(39, hy-19, 5, 3);
+    ctx.beginPath(); ctx.arc(38, hy-2, 4, 0, Math.PI*2); ctx.fill();
+    // Enemies
+    bEnemies.forEach(en=>{
+      en.x += en.vx;
+      if(en.x < 55) en.x = cv.width + 15;
+      ctx.strokeStyle = "#ff2a4b"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(en.x, en.y, 11, 0, Math.PI*2); ctx.stroke();
+      ctx.fillStyle = "rgba(255,42,75,0.35)"; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(en.x-15,en.y); ctx.lineTo(en.x+15,en.y); ctx.stroke();
+    });
+    // Repulsor Beams
+    bBeams.forEach(bm=>{
+      ctx.strokeStyle = `rgba(0,229,255,${bm.life/10})`; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(bm.x1,bm.y1); ctx.lineTo(bm.x2,bm.y2); ctx.stroke();
+      ctx.strokeStyle = `rgba(255,255,255,${bm.life/10})`; ctx.lineWidth = 1.6;
+      ctx.stroke();
+      bm.life--;
+    });
+    bBeams = bBeams.filter(b=>b.life>0);
+    // Explosion Sparks
+    bSparks.forEach(sp=>{
+      sp.x += sp.vx; sp.y += sp.vy; sp.life--;
+      ctx.fillStyle = `rgba(255,176,32,${sp.life/16})`;
+      ctx.fillRect(sp.x, sp.y, 3, 3);
+    });
+    bSparks = bSparks.filter(s=>s.life>0);
+    bRaf = requestAnimationFrame(loop);
+  }
+  loop();
+}
+if($("battleCloseBtn")) $("battleCloseBtn").onclick = ()=>{ battleOn=false; cancelAnimationFrame(bRaf); $("battleWrap").style.display="none"; };
+
+let satOn = false, satAng = 0, satRaf = 0;
+function startSatScan(){
+  const box = $("satScanBox"), cv = $("satCanvas"), info = $("satInfo");
+  if(!box || !cv || !info) return;
+  box.style.display = "block";
+  const w = wxCache || {};
+  const temp = w.temp !== undefined ? w.temp + "°C" : ($("wxTemp") ? $("wxTemp").textContent : "13°C");
+  const cond = w.condition || ($("wxDesc") ? $("wxDesc").textContent.replace(/^.*·\s*/,"") : "맑음");
+  const pm = w.air ? `미세 ${w.air.grade||"좋음"}` : ($("wxAq") ? $("wxAq").textContent : "대기 양호");
+  info.innerHTML = `<b style="color:#00ffaa">● 보안 상태: 안전 (위협 0건)</b><br>🌡️ 용화동 기온: <b>${temp}</b> (${cond})<br>💨 대기질: ${pm}<br>📡 위성 링크: Stark-Sat #4 정상`;
+  const sb = $("smartBriefRow");
+  if(sb){
+    const nList = (typeof notesCache !== "undefined" && Array.isArray(notesCache) && notesCache.length)
+      ? notesCache.slice(0,2).map(n=>"• "+(n.text||n)).join("<br>")
+      : "• 등록된 할 일 없음 (채팅으로 '메모해줘'라고 말해보세요!)";
+    sb.innerHTML = `<b style="color:#9af6ff">📋 오늘의 메모 / 할 일</b><br>${nList}<br><span id="satNews" style="color:#ffe066">📰 실시간 뉴스 헤드라인 불러오는 중…</span>`;
+    (async ()=>{
+      const el = $("satNews"); if(!el) return;
+      const nd = await apiJSON("api/search?q=" + encodeURIComponent("오늘 주요 뉴스"));
+      if(nd && nd.results && nd.results.length){
+        el.innerHTML = "📰 <b>주요 뉴스:</b> " + nd.results.slice(0,2).map(x=>x.title).join(" / ");
+      }else{
+        const now = new Date().toLocaleDateString("ko-KR",{month:"long",day:"numeric",weekday:"short"});
+        el.innerHTML = `📰 <b>${now}</b> · 실시간 뉴스는 <a href="https://news.google.com/" target="_blank" rel="noopener" style="color:#9af6ff">구글 뉴스</a>에서 확인하실 수 있어요.`;
+      }
+    })();
+  }
+  if(satOn) return;
+  satOn = true;
+  const ctx = cv.getContext("2d");
+  function sLoop(){
+    if(!satOn) return;
+    satAng += 0.05;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    const cx = 60, cy = 50;
+    ctx.strokeStyle = "rgba(0,229,255,0.28)"; ctx.lineWidth = 1;
+    [16,30,44].forEach(r=>{ ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke(); });
+    ctx.beginPath(); ctx.moveTo(cx,4); ctx.lineTo(cx,96); ctx.moveTo(14,cy); ctx.lineTo(106,cy); ctx.stroke();
+    ctx.strokeStyle = "#00e5ff"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(satAng)*44, cy+Math.sin(satAng)*44); ctx.stroke();
+    ctx.font = "9px monospace";
+    ctx.fillStyle = "#00ffaa"; ctx.beginPath(); ctx.arc(cx,cy,3.5,0,Math.PI*2); ctx.fill();
+    ctx.fillText("용화동", cx+6, cy+3);
+    ctx.fillStyle = "#ffb020"; ctx.beginPath(); ctx.arc(cx+22,cy-18,2.5,0,Math.PI*2); ctx.fill();
+    ctx.fillText("기상", cx+26, cy-15);
+    ctx.fillStyle = "#00e5ff"; ctx.beginPath(); ctx.arc(cx-26,cy+15,2.5,0,Math.PI*2); ctx.fill();
+    ctx.fillText("보안", cx-48, cy+18);
+    satRaf = requestAnimationFrame(sLoop);
+  }
+  sLoop();
+}
+if($("satBtn")) $("satBtn").onclick = ()=>{
+  wakeChime(); setTimeout(doneChime, 220);
+  startSatScan();
+  const msg = `${USER_NAME}님, 아산시 용화동 위성 보안·기상 스캔 완료했습니다. 주변 위협 0건, 모든 상태 안전합니다.`;
+  addMsg("a", msg); speak(msg);
+};
+if($("satCloseBtn")) $("satCloseBtn").onclick = ()=>{ satOn=false; cancelAnimationFrame(satRaf); $("satScanBox").style.display="none"; };
+
+let droneOn = false, dKills = 0, dRaf = 0;
+let dTargets = [], dLasers = [], dSparks = [], dTick = 0;
+function startDroneBattle(){
+  const box = $("edithDroneBox"), cv = $("droneCanvas");
+  if(!box || !cv) return;
+  box.style.display = "block";
+  if(droneOn) return;
+  droneOn = true; dKills = 0; dTargets = []; dLasers = []; dSparks = [];
+  const ctx = cv.getContext("2d");
+  const drones = [[36,34],[48,68],[36,102]];
+  function fireDrone(tx, ty){
+    drones.forEach(([dx,dy])=> dLasers.push({x1:dx+8, y1:dy, x2:tx, y2:ty, life:10}));
+    beep(1320, 0.04, "triangle");
+    dTargets.forEach(en=>{
+      if(Math.hypot(en.x - tx, en.y - ty) < 30){
+        en.hp = 0; dKills++;
+        $("droneScore").textContent = `TARGETS: ${dKills} · 터치해서 드론 레이저 발사!`;
+        for(let i=0;i<10;i++) dSparks.push({x:en.x,y:en.y,vx:(Math.random()-0.5)*5,vy:(Math.random()-0.5)*5,life:16});
+      }
+    });
+    dTargets = dTargets.filter(e=>e.hp>0);
+  }
+  cv.onclick = (e)=>{
+    const r = cv.getBoundingClientRect();
+    fireDrone((e.clientX - r.left)*(cv.width/r.width), (e.clientY - r.top)*(cv.height/r.height));
+  };
+  function dLoop(){
+    if(!droneOn) return;
+    dTick++;
+    ctx.clearRect(0,0,cv.width,cv.height);
+    if(dTick % 40 === 0 && dTargets.length < 5){
+      dTargets.push({x:cv.width+14, y:20+Math.random()*95, vx:-(1.2+Math.random()*1.1), hp:1});
+    }
+    if(dTick % 52 === 0 && dTargets.length){
+      const t = dTargets[0]; fireDrone(t.x, t.y);
+    }
+    drones.forEach(([dx,dy], idx)=>{
+      const yy = dy + Math.sin(dTick*0.08 + idx)*4;
+      ctx.fillStyle = "#00e5ff"; ctx.fillRect(dx-8, yy-4, 16, 8);
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(dx-12,yy-6); ctx.lineTo(dx+12,yy-6); ctx.stroke();
+    });
+    dTargets.forEach(en=>{
+      en.x += en.vx;
+      if(en.x < 65) en.x = cv.width + 14;
+      ctx.strokeStyle = "#ff2a4b"; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(en.x, en.y-11); ctx.lineTo(en.x+11, en.y);
+      ctx.lineTo(en.x, en.y+11); ctx.lineTo(en.x-11, en.y); ctx.closePath();
+      ctx.stroke();
+    });
+    dLasers.forEach(bm=>{
+      ctx.strokeStyle = `rgba(0,229,255,${bm.life/10})`; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(bm.x1,bm.y1); ctx.lineTo(bm.x2,bm.y2); ctx.stroke();
+      bm.life--;
+    });
+    dLasers = dLasers.filter(b=>b.life>0);
+    dSparks.forEach(sp=>{
+      sp.x += sp.vx; sp.y += sp.vy; sp.life--;
+      ctx.fillStyle = `rgba(154,246,255,${sp.life/16})`;
+      ctx.fillRect(sp.x, sp.y, 3, 3);
+    });
+    dSparks = dSparks.filter(s=>s.life>0);
+    dRaf = requestAnimationFrame(dLoop);
+  }
+  dLoop();
+}
+if($("droneBtn")) $("droneBtn").onclick = ()=>{
+  wakeChime(); setTimeout(doneChime, 220);
+  startDroneBattle();
+  const msg = `${USER_NAME}님, E.D.I.T.H. 전술 드론 편대 출격! 화면을 터치해 타깃에 레이저를 발사하세요!`;
+  addMsg("a", msg); speak(msg);
+};
+if($("droneCloseBtn")) $("droneCloseBtn").onclick = ()=>{ droneOn=false; cancelAnimationFrame(dRaf); $("edithDroneBox").style.display="none"; };
+
+if($("suitDeployBtn")) $("suitDeployBtn").onclick = ()=>{
+  wakeChime(); setTimeout(doneChime, 260);
+  $("suitStatus").textContent = "COMBAT · ENGAGED";
+  $("suitStatus").style.color = "#00e5ff";
+  startBattle();
+  const msg = `${USER_NAME} 주인님, 마크 85 출격 완료! 적 드론 편대 조준 중, 화면을 터치해 리펄서 빔을 발사하세요!`;
+  addMsg("a", msg); speak(msg);
+};
+let stTypeTimer = null;
+function streamJarvisText(el, fullText){
+  if(stTypeTimer) clearInterval(stTypeTimer);
+  el.textContent = "";
+  let idx = 0;
+  const step = Math.max(2, Math.ceil(fullText.length / 42));
+  stTypeTimer = setInterval(()=>{
+    idx += step;
+    el.textContent = fullText.slice(0, idx);
+    if(idx >= fullText.length){ clearInterval(stTypeTimer); stTypeTimer = null; }
+  }, 18);
+}
+if($("stEssayBtn")) $("stEssayBtn").onclick = async ()=>{
+  const title = $("stEssayTitle").value.trim();
+  if(!title){ beep(300,0.08); return; }
+  const feel = $("stEssayFeel").value.trim();
+  if($("stAskIbiBtn")){
+    $("stAskIbiBtn").href = "prompt:" + encodeURIComponent(`'${title}' 감상문 써줘! (내 느낌: ${feel || "알아서 자연스럽게"}) — 구글링해서 내용 정확하게 반영해 줘`);
+  }
+  $("stOut").style.display = "block";
+  $("stOutTitle").textContent = "J.A.R.V.I.S. // COMPILING ESSAY…";
+  $("stOutBody").textContent = "홀로그램 데이터 분석 중…";
+  let d = await apiJSON("api/study", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mode:"essay", title, feeling:feel, length:$("stEssayLen").value})});
+  if(!d || !d.ok){
+    try{ d = await essayLocal(title, feel, $("stEssayLen").value); }catch(e){ d = null; }
+  }
+  if(d && d.ok){
+    $("stOutTitle").textContent = "STARK DATA LOG // 감상문 완성";
+    streamJarvisText($("stOutBody"), d.text);
+    doneChime();
+  }else{
+    $("stOutBody").textContent = "감상문을 만들지 못했어요. 잠시 후 다시 시도하거나 '이비에게 더 자연스럽게 써달라고 하기'를 눌러 주세요.";
+  }
+};
+if($("stQBtn")) $("stQBtn").onclick = async ()=>{
+  const q = $("stQInp").value.trim();
+  if(!q){ beep(300,0.08); return; }
+  $("stOut").style.display = "block";
+  $("stOutTitle").textContent = "J.A.R.V.I.S. // SCANNING QUERY…";
+  $("stOutBody").textContent = "수치·지식 데이터베이스 스캔 중…";
+  const mathAns = /^[0-9+\-*/().\s]+$/.test(q) ? safeCalc(q) : null;
+  if(mathAns !== null){
+    $("stOutTitle").textContent = "COMPUTATION COMPLETE // 정답";
+    streamJarvisText($("stOutBody"), `문제: ${q}\n\n✅ 정답: ${mathAns}`);
+    doneChime();
+    return;
+  }
+  let d = await apiJSON("api/study", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mode:"qa", title:q})});
+  if(!d || !d.ok){
+    try{ d = await studyLocal("qa", q); }catch(e){ d = null; }
+  }
+  if(d && d.ok){
+    $("stOutTitle").textContent = "STARK KNOWLEDGE // 풀이 완료";
+    streamJarvisText($("stOutBody"), d.text);
+    doneChime();
+  }else{
+    $("stOutBody").textContent = "지금은 자료를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요!";
+  }
+};
+const stPhotos = [];
+function renderStPhotos(){
+  const wrap = $("stPhotoPreview"), grid = $("stPhotoGrid"), cnt = $("stPhotoCount");
+  if(!wrap || !grid) return;
+  if(!stPhotos.length){ wrap.style.display="none"; return; }
+  wrap.style.display = "block";
+  cnt.textContent = `모은 문제 사진: ${stPhotos.length}장`;
+  grid.innerHTML = "";
+  stPhotos.forEach((src, i)=>{
+    const d = document.createElement("div");
+    d.style.cssText = "position:relative;border-radius:8px;overflow:hidden;border:1px solid rgba(0,229,255,.4);height:78px;background:#041020";
+    const im = document.createElement("img");
+    im.src = src; im.style.cssText = "width:100%;height:100%;object-fit:cover";
+    const del = document.createElement("button");
+    del.textContent = "✕";
+    del.style.cssText = "position:absolute;top:2px;right:2px;background:rgba(0,0,0,.75);color:#fff;border:0;border-radius:50%;width:18px;height:18px;font-size:10px;cursor:pointer";
+    del.onclick = ()=>{ stPhotos.splice(i,1); renderStPhotos(); };
+    d.append(im, del); grid.appendChild(d);
+  });
+}
+if($("stPhoto")) $("stPhoto").onchange = (e)=>{
+  const files = Array.from(e.target.files || []);
+  e.target.value = "";
+  if(!files.length) return;
+  files.forEach(f=> stPhotos.push(URL.createObjectURL(f)));
+  renderStPhotos();
+  $("stOut").style.display = "block";
+  $("stOutTitle").textContent = `📷 문제 사진 ${stPhotos.length}장 모음 완료`;
+  $("stOutBody").textContent = `지금까지 ${stPhotos.length}장 모아뒀어요! 계속 더 추가하시거나, 아래 '모은 사진 이비한테 보내 풀기'를 누르고 채팅에 사진 보내주시면 한꺼번에 다 풀어드릴게요!`;
+  doneChime();
+};
+if($("stPhotoClear")) $("stPhotoClear").onclick = ()=>{ stPhotos.length=0; renderStPhotos(); };
+</script>
+</body>
+</html>
